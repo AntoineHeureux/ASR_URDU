@@ -1,0 +1,10 @@
+REPO_ID: "ASLP-lab/UrduSpeech"
+DATASET_PATH: "/workspace/data"
+DATASETS: ['corpus', 'benchmark']
+TRAIN: 'corpus'
+VALID: 'corpus'
+TEST: 'benchmark'
+SUB_DATASET: ['CS', 'EngPk', 'Std']
+random_state: 42
+val_size: 0.2
+ESPNET_DATASET_PATH: /workspace/kaldi
