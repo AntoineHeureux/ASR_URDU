@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 
-def create_kaldi_files(entries, output_dir):
+def create_kaldi_files(entries: dict, output_dir: str):
     """Create Kaldi files (wav.scp, text, utt2spk, utt2dur) in the specified output directory."""
     os.makedirs(output_dir, exist_ok=True)
 
@@ -20,7 +20,7 @@ def create_kaldi_files(entries, output_dir):
                 f.write(f'{utt_id} {value}\n')
 
 
-def process_data(metadata, output_dir, splits):
+def process_data(metadata: pd.DataFrame, output_dir: str, splits: list):
     """Process the given metadata DataFrame and write Kaldi files into
     subdirectories named by `splits` (e.g. 'train', 'test', 'valid').
     If the metadata contains a `Split` column, matching is case-insensitive.

@@ -7,4 +7,4 @@ TEST: 'benchmark'
 SUB_DATASET: ['CS', 'EngPk', 'Std']
 random_state: 42
 val_size: 0.2
-ESPNET_DATASET_PATH: /workspace/kaldi
+ESPNET_DATASET_PATH: "/workspace/espnet/egs2/urdu_dataset/asr1/data"

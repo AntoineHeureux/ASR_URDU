@@ -10,6 +10,8 @@ def run_pipeline(config: dict):
     clean_dataset(config)
     make_kaldi(config)
 
+
 if __name__ == "__main__":
-    config = load_config()
+    config_path = "/workspace/data_prep/config/config.yaml"
+    config = load_config(config_path)
     run_pipeline(config)
