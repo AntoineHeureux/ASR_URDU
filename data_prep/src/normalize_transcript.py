@@ -8,12 +8,12 @@ from pathlib import Path
 from .character import normalize
 
 
-def is_cs_char(char):
+def is_cs_char(char: str) -> bool:
     # Check if the character is in the Urdu or Latin Unicode range
     return "\u0600" <= char <= "\u06FF" or "\u0000" <= char <= "\u007F"
 
 
-def sentence_contains_cs(text):
+def sentence_contains_cs(text: str) -> bool:
     # Check if all characters in the sentence are code-switching characters
     return all(is_cs_char(char) for char in text)
 
@@ -96,27 +96,26 @@ def normalize_transcript(config: dict):
 
         df = pd.read_csv(metadata)
 
-        # Si 'Transcription' n'est pas dans le CSV, on ne peut rien faire
-        if "Transcription" not in df.columns:
+        # Si 'transcription' n'est pas dans le CSV, on ne peut rien faire
+        if "transcription" not in df.columns:
             print(
-                f"Pas de colonne 'Transcription' dans {metadata}. Skip."
+                f"Pas de colonne 'transcription' dans {metadata}. Skip."
             )
             continue
 
         # On sauvegarde l'ancienne version si ce n'est pas déjà fait
-        if "Raw_Transcription" not in df.columns:
-            df = df.rename(columns={"Transcription": "Raw_Transcription"})
+        if "raw_transcription" not in df.columns:
+            df = df.rename(columns={"transcription": "raw_transcription"})
 
-        # --- CORRECTION ICI ---
         # 1. On traite d'abord les contractions (qui ont besoin des apostrophes et des majuscules/minuscules)
-        df["Transcription"] = df["Raw_Transcription"].apply(clean_contractions)
+        df["transcription"] = df["raw_transcription"].apply(clean_contractions)
 
         # 2. On applique ensuite le nettoyage global (urdu, ponctuation, espaces) sur le résultat des contractions
-        df["Transcription"] = df["Transcription"].apply(normalize_text)
+        df["transcription"] = df["transcription"].apply(normalize_text)
 
         # 3. Supprimer les lignes vides ou uniquement composées d'espaces
-        df = df[df["Transcription"].str.strip() != ""]
+        df = df[df["transcription"].str.strip() != ""]
 
-        print(f"Transcriptions normalisées et nettoyées : {metadata}.")
+        print(f"transcriptions normalisées et nettoyées : {metadata}.")
 
         df.to_csv(metadata, index=False)

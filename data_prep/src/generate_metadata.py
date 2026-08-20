@@ -83,6 +83,12 @@ def generate_metadata(config: dict):
             if "Transcription" in df.columns:
                 df = df.drop_duplicates(subset=["Transcription"])
 
+            # Génération du reco_id
+            df['reco_id'] = df['Audio_Clip'].apply(lambda x: Path(x).stem)
+
+            # Passage nom des colonnes en lowercase
+            df.columns = map(str.lower, df.columns)
+
             # Sauvegarde du fichier
             metadata_file = DATASET_PATH / f"metadata_{dataset}.csv"
             df.to_csv(metadata_file, index = False)
