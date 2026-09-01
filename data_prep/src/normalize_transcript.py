@@ -2,10 +2,8 @@ import os
 import re
 import pandas as pd
 from pathlib import Path
-
-# Si .character est dans le même dossier et que tu lances le script en direct,
-# un import classique est souvent plus simple : from character import normalize
 from .character import normalize
+import unicodedata
 
 
 def is_cs_char(char: str) -> bool:
@@ -22,7 +20,6 @@ def clean_contractions(text: str) -> str:
     """Nettoie et uniformise les contractions anglaises."""
     if pd.isna(text) or not isinstance(text, str):
         return ""
-
     text = text.lower()
 
     # --- ÉTAPE 1 : Corriger les fautes d'espaces ("it s" -> "it's") ---
@@ -52,6 +49,49 @@ def clean_contractions(text: str) -> str:
 
     return text.strip()
 
+def remove_bracket_transcription(text: str) -> bool:
+    if not isinstance(text, str):
+        return True
+    # search renvoie None s'il n'y a pas de crochets, donc not None == True
+    return re.search(r'\[.*?\]', text) is None
+
+def normalize_english(texte: str) -> str:
+    """
+    Normalise uniquement les mots/caractères en script latin (anglais) :
+    - Passage des lettres latines en minuscules
+    - Suppression des accents uniquement sur les lettres latines
+    - Conservation intacte du script urdu (persano-arabe), des chiffres et des espaces
+    """
+    if not isinstance(texte, str):
+        return ""
+    
+    # Expression régulière couvrant le script persano-arabe (Urdu)
+    pattern_urdu = re.compile(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]')
+    
+    # 1. Décomposition NFD pour séparer lettres et accents
+    texte_nfd = unicodedata.normalize('NFD', texte)
+    
+    res = []
+    for char in texte_nfd:
+        # Si le caractère est un accent (diacritique non-espacé)
+        if unicodedata.category(char) == 'Mn':
+            continue
+            
+        # Si c'est un caractère latin, on le passe en minuscule
+        if 'LATIN' in unicodedata.name(char, ''):
+            res.append(char.lower())
+        else:
+            # Conserve l'Urdu, les chiffres, la ponctuation et les espaces tels quels
+            res.append(char)
+            
+    texte_clean = ''.join(res)
+    
+    # 2. Recomposition en NFC pour restituer correctement les caractères Urdu
+    texte_clean = unicodedata.normalize('NFC', texte_clean)
+    
+    # 3. Harmonisation des espaces
+    return re.sub(r'\s+', ' ', texte_clean).strip()
+
 
 def normalize_text(text: str) -> str:
     """Nettoie et normalise le texte mixte Ourdou / Anglais (post-contractions)."""
@@ -63,6 +103,9 @@ def normalize_text(text: str) -> str:
 
     # 2. Normaliser les caractères urdu via ton module
     text = normalize(text)
+
+    # 3. Normaliser l'anglais
+    text = normalize_english(text)
 
     # 3. Supprimer la ponctuation standard ET spécifique à l'ourdou/arabe
     # /!\ Attention : On retire l'apostrophe ici car les contractions ont déjà été traitées
@@ -115,6 +158,12 @@ def normalize_transcript(config: dict):
 
         # 3. Supprimer les lignes vides ou uniquement composées d'espaces
         df = df[df["transcription"].str.strip() != ""]
+
+        # 4. Supprimer les lignes contenant des caractères non-urdu et non-latin
+        df = df[df["transcription"].apply(sentence_contains_cs)]
+
+        #5. Supprime les descriptions entre crochers
+        df = df[df["transcription"].apply(remove_bracket_transcription)]
 
         print(f"transcriptions normalisées et nettoyées : {metadata}.")
 

@@ -8,7 +8,7 @@ def create_kaldi_files(entries: dict, output_dir: str):
     """Create Kaldi files (wav.scp, segments, text, utt2spk, utt2dur) in the specified output directory."""
     os.makedirs(output_dir, exist_ok=True)
 
-    filenames = ['wav.scp', 'segments', 'text', 'utt2spk', 'utt2dur']
+    filenames = ['wav.scp', 'segments', 'text', 'utt2spk', 'spk2utt', 'utt2dur']
 
     for filename in filenames:
         if filename not in entries or not entries[filename]:
@@ -59,6 +59,7 @@ def process_data(metadata: pd.DataFrame, output_dir: str, splits: list):
             'segments': {},
             'text': {},
             'utt2spk': {},
+            'spk2utt': {},
             'utt2dur': {},
         }
 
@@ -78,6 +79,7 @@ def process_data(metadata: pd.DataFrame, output_dir: str, splits: list):
             entries['segments'][utt_id] = (speaker_id, start, end)
             entries['text'][utt_id] = transcription
             entries['utt2spk'][utt_id] = speaker_id
+            entries['spk2utt'][speaker_id] = utt_id
             entries['utt2dur'][utt_id] = duration
 
         create_kaldi_files(entries, output_subdir)

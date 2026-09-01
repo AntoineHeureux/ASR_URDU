@@ -30,32 +30,6 @@ def normalize_metadata(df):
         df['split'] = df['split'].astype(str).str.strip().str.lower()
     return df
 
-import re
-import pandas as pd
-
-def remove_bracket_transcriptions(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Supprime du DataFrame les entrées contenant des descriptions non-verbales entre crochets [...]
-    
-    Parameters:
-    -----------
-    df : pd.DataFrame
-        Le DataFrame contenant les métadonnées audio.
-    """
-
-    # Sécurisation du type string et gestion des NaN
-    df['transcription'] = df['transcription'].fillna('').astype(str)
-
-    # Masque : ne conserve que les lignes SANS crochets [...]
-    mask = ~df['transcription'].str.contains(r'\[.*?\]', regex=True)
-
-    initial_count = len(df)
-    df = df[mask].reset_index(drop=True)
-    removed_count = initial_count - len(df)
-    
-    print(f"Transcriptions supprimées : {removed_count} sur {initial_count} ({removed_count/initial_count*100:.2f}%)")
-    return df
-
 def clean_speaker_ids(df: pd.DataFrame) -> pd.DataFrame:
     """
     Nettoie et harmonise les identifiants des locuteurs (speaker_id).
@@ -195,7 +169,6 @@ def clean_dataset(config: dict):
         df = remove_missing_files(df)
         df = remove_short_audio(df, min_duration=MIN_AUDIO_DURATION)
         df = normalize_metadata(df)
-        df = remove_bracket_transcriptions(df)
         df = clean_speaker_ids(df)
         df['split'] = 'test'  # Tous les échantillons de test sont marqués comme 'test'
         
@@ -218,7 +191,6 @@ def clean_dataset(config: dict):
         df = remove_missing_files(df)
         df = remove_short_audio(df, min_duration=MIN_AUDIO_DURATION)
         df = normalize_metadata(df)
-        df = remove_bracket_transcriptions(df)
         df = clean_speaker_ids(df)
         df = train_val_split_dataset(df, VAL_SIZE, RANDOM_STATE)
         

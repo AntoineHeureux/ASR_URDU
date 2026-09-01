@@ -231,7 +231,7 @@ def segment_audio(config: dict):
         # Mode test & sous-échantillonnage
         MODE_TEST = False  # Passer à False pour la production
         
-        df = df.iloc[:1000]    # <---- test sur 1000
+        #df = df.iloc[:10000]    # <---- test sur 10000
 
         all_segmented_rows = []
 
