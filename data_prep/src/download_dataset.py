@@ -1,8 +1,15 @@
 import os
+import tarfile
+import requests
 import subprocess
 import shutil
+from dotenv import load_dotenv
 
-def download_dataset(config: dict):
+load_dotenv('../.env')
+CV_TOKEN = os.getenv('CV_TOKEN')
+
+
+def download_urdu_speech(config: dict):
     """
     Télécharge un dataset Hugging Face en utilisant Git LFS via des commandes système.
     """
@@ -62,3 +69,53 @@ def download_dataset(config: dict):
             f"❌ Une erreur est survenue lors du téléchargement.\n"
             f"Code de retour : {e.returncode}"
         )
+
+def download_common_voice(config: dict):
+    # 1. Créer le dossier s'il n'existe pas déjà
+    DATASET_PATH = config.get('DATASET_PATH')
+    os.makedirs(DATASET_PATH, exist_ok=True)
+    
+    headers = {
+        "Authorization": f"Bearer {CV_TOKEN}",
+        "Content-Type": "application/json"
+    }
+    
+    # 2. Récupérer l'URL signée
+    api_url = "https://mozilladatacollective.com/api/datasets/cmu5x1w3400cyo107st8cgsoq/download"
+    res = requests.post(api_url, headers=headers)
+    res.raise_for_status()
+    
+    download_url = res.json().get("downloadUrl")
+    
+    # 3. Spécifier le chemin complet du fichier
+    filename = "common-voice-scripted-speech-27-0-urdu-19469962.tar.gz"
+    filepath = os.path.join(DATASET_PATH, filename)
+    
+    # 4. Télécharger le fichier dans le dossier choisi
+    with requests.get(download_url, stream=True) as r:
+        r.raise_for_status()
+        with open(filepath, "wb") as f:
+            for chunk in r.iter_content(chunk_size=8192):
+                f.write(chunk)
+                
+    print(f"Fichier CV téléchargé : {filepath}")
+
+    # 4. Extraire l'archive .tar.gz dans le dossier spécifié
+    print("Extraction du dataset...")
+    with tarfile.open(filepath, "r:gz") as tar:
+        # En Python 3.12+, filter='data' protège contre les vulnérabilités liées aux chemins absolus/relatifs
+        if hasattr(tarfile, "data_filter"):
+            tar.extractall(path=DATASET_PATH, filter="data")
+        else:
+            tar.extractall(path=DATASET_PATH)
+            
+    print(f"Extraction terminée ! Les dossiers se trouvent dans : {DATASET_PATH}")
+    
+    # 5. (Optionnel) Supprimer l'archive .tar.gz pour gagner de l'espace disque
+    os.remove(filepath)
+
+def download_dataset(config:dict, urdu_speech:bool=False, common_voice:bool=True):
+    if urdu_speech:
+        download_urdu_speech(config)
+    if common_voice:
+        download_common_voice(config)

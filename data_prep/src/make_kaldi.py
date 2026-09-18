@@ -4,11 +4,20 @@ import pandas as pd
 from pathlib import Path
 
 
+def get_transcriptions_by_language(transcription: str):
+    ur, en = [], []
+    for word in transcription.split():
+        if any('\u0600' <= char <= '\u06FF' for char in word):
+            ur.append(word)
+        else:
+            en.append(word)
+    return " ".join(ur), " ".join(en)
+
 def create_kaldi_files(entries: dict, output_dir: str):
     """Create Kaldi files (wav.scp, segments, text, utt2spk, utt2dur) in the specified output directory."""
     os.makedirs(output_dir, exist_ok=True)
 
-    filenames = ['wav.scp', 'segments', 'text', 'utt2spk', 'spk2utt', 'utt2dur']
+    filenames = ['wav.scp', 'segments', 'text', 'utt2spk', 'spk2utt', 'utt2dur', 'train_bpe_ur', 'train_bpe_en']
 
     for filename in filenames:
         if filename not in entries or not entries[filename]:
@@ -16,14 +25,17 @@ def create_kaldi_files(entries: dict, output_dir: str):
             
         filepath = os.path.join(output_dir, filename)
         with open(filepath, 'w', encoding='utf-8') as f:
-            for utt_id, value in entries[filename].items():
-                # Formate correctement les tuples (reco_id, start, end) pour le fichier segments
-                if isinstance(value, tuple):
-                    value_str = " ".join(map(str, value))
-                    f.write(f'{utt_id} {value_str}\n')
-                else:
-                    f.write(f'{utt_id} {value}\n')
-
+            if filename in ['train_bpe_ur', 'train_bpe_en']:
+                for transcription in entries[filename]:
+                    f.write(f'{transcription}\n')
+            else:
+                for utt_id, value in entries[filename].items():
+                    # Formate correctement les tuples (reco_id, start, end) pour le fichier segments
+                    if isinstance(value, tuple):
+                        value_str = " ".join(map(str, value))
+                        f.write(f'{utt_id} {value_str}\n')
+                    else:
+                        f.write(f'{utt_id} {value}\n')
 
 def process_data(metadata: pd.DataFrame, output_dir: str, splits: list):
     """Process the given metadata DataFrame and write Kaldi files into
@@ -61,6 +73,8 @@ def process_data(metadata: pd.DataFrame, output_dir: str, splits: list):
             'utt2spk': {},
             'spk2utt': {},
             'utt2dur': {},
+            'train_bpe_ur': [],
+            'train_bpe_en': []
         }
 
         for _, row in tqdm(split_df.iterrows(), total=split_df.shape[0], desc=f'Processing {current_split}', leave=False):
@@ -71,6 +85,7 @@ def process_data(metadata: pd.DataFrame, output_dir: str, splits: list):
             duration = str(row.get('duration', ''))
             start = str(row.get('start', ''))
             end = str(row.get('end', ''))
+            transcription_ur, transcription_en = get_transcriptions_by_language(transcription)
 
             if not utt_id:
                 continue
@@ -81,6 +96,11 @@ def process_data(metadata: pd.DataFrame, output_dir: str, splits: list):
             entries['utt2spk'][utt_id] = speaker_id
             entries['spk2utt'][speaker_id] = utt_id
             entries['utt2dur'][utt_id] = duration
+
+            if transcription_ur.strip():
+                entries['train_bpe_ur'].append(transcription_ur)
+            if transcription_en.strip():
+                entries['train_bpe_en'].append(transcription_en)
 
         create_kaldi_files(entries, output_subdir)
         print(f'Created files in {output_subdir} ({len(entries["segments"])} utterances)')

@@ -6,6 +6,7 @@ and punctuations.
 """
 from typing import Dict, List
 import logging
+import unicodedata
 
 from .regexes import _DIACRITICS_RE
 from .regexes import _SPACE_AFTER_PUNCTUATIONS_RE, _REMOVE_SPACE_BEFORE_PUNCTUATIONS_RE
@@ -78,10 +79,35 @@ _CORRECT_URDU_CHARACTERS_MAPPING: Dict[str, List[str]] = {'آ': ['ﺁ', 'ﺂ'],
 
                                                           }
 
+
+CONVERT_TO_URDU = {
+    "ې": "ے",
+    "ړ": "ڑ",
+    "ګ": "گ",
+    "ډ": "ڈ",
+    "ټ": "ٹ",
+    "ڪ": "ک",
+    "ٱ": "ا",
+    "ۍ": "ے",
+    "ڙ": "ڑ",
+    "ٻ":"بھ",
+    "ٿ":"تھ",
+    "ڳ":"گھ",
+    "ٺ":"ٹھ",
+    "ڇ":"چھ",
+    "ي": "ی",
+    "ڌ":"دھ",
+    "أ":'ا',
+    "إ":"ا"
+    }
+
 _TRANSLATOR = {}
+
 for key, value in _CORRECT_URDU_CHARACTERS_MAPPING.items():
     _TRANSLATOR.update(dict.fromkeys(map(ord, value), key))
 
+for key, value in CONVERT_TO_URDU.items():
+    _TRANSLATOR[ord(key)] = value
 
 def normalize_characters(text: str) -> str:
     """
@@ -155,6 +181,7 @@ def normalize_combine_characters(text: str) -> str:
         جرأت
     """
     for _key, _value in COMBINE_URDU_CHARACTERS.items():
+        text = unicodedata.normalize("NFKC", text)
         text = text.replace(_key, _value)
     return text
 
@@ -273,7 +300,7 @@ def normalize(text: str) -> str:
         raise TypeError("Text must be str type.")
 
     logger.info("Normalizing the text.")
-
+    text = unicodedata.normalize("NFKC", text)
     text = remove_diacritics(text)
     text = normalize_characters(text)
     text = normalize_combine_characters(text)

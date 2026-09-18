@@ -6,10 +6,10 @@ from src.segment_audio import segment_audio
 from src.make_kaldi import make_kaldi
 
 def run_pipeline(config: dict):
-    generate_metadata(config)
-    normalize_transcript(config)
-    clean_dataset(config)
-    segment_audio(config)
+    #generate_metadata(config)
+    #normalize_transcript(config)
+    #clean_dataset(config)
+    #segment_audio(config)
     make_kaldi(config)
 
 if __name__ == "__main__":
