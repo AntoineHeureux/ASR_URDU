@@ -1,38 +1,11 @@
 import os
-from librosa import get_duration 
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-def remove_missing_files(df):
-    """Data cleaning to remove missing files from the dataset based on the metadata CSV file."""
 
-    df['path_exists'] = df.apply(lambda row: os.path.exists(row['path']), axis=1)
-    print("Missing files:", df['path_exists'].value_counts().get(False, 0) / len(df) * 100, "%")
-
-    df = df[df['path_exists'] == True]
-    return df
-
-def remove_short_audio(df, min_duration):
-    ''' delete from df audios shorter than min_duration'''
-    
-    df['short_audio'] = df.apply(lambda row: get_duration(path=row['path']) < min_duration, axis=1)
-    print("Shorts audios:", df['short_audio'].value_counts().get(True, 0) / len(df) * 100, "%")
-
-    df = df[df['short_audio'] == False]
-    return df
-
-def normalize_metadata(df):
-    if 'path_exists' in df.columns:
-        df['path_exists'] = df['path_exists'].astype(str).str.strip().str.lower() == 'true'
-    else:
-        df['path_exists'] = df['path'].apply(lambda x: os.path.exists(str(x)))
-    if 'split' in df.columns:
-        df['split'] = df['split'].astype(str).str.strip().str.lower()
-    return df
-
-def clean_speaker_ids(df: pd.DataFrame) -> pd.DataFrame:
+def clean_speaker_ids_urdu_speech(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Nettoie et harmonise les identifiants des locuteurs (speaker_id).
+    UrduSpeech: Nettoie et harmonise les identifiants des locuteurs (speaker_id).
     
     Source de vérité : Le nom du fichier dans 'audio_clip' commence par l'identifiant 
     du locuteur (ex: 'SPEAKER_0123_clip1.wav' -> 'SPEAKER_0123').
@@ -83,9 +56,7 @@ def train_val_split_dataset(df: pd.DataFrame, val_size: float, random_state: int
         .agg(
             {
                 "audio_category": get_mode,
-                "audio_format": get_mode,
-                "data": get_mode,
-                "duration_seconds": "sum",
+                "duration_type": get_mode
             }
         )
         .reset_index()
@@ -93,11 +64,7 @@ def train_val_split_dataset(df: pd.DataFrame, val_size: float, random_state: int
 
     # 2. Création d'une clé combinée pour équilibrer le split (stratification multicritère)
     speaker_data["stratify_key"] = (
-        speaker_data["audio_category"].astype(str)
-        + "||"
-        + speaker_data["audio_format"].astype(str)
-        + "||"
-        + speaker_data["data"].astype(str)
+        speaker_data["audio_category"].astype(str) + "_" + speaker_data["duration_type"].astype(str)
     )
 
     # N'appliquer la stratification que s'il y a plus d'une classe et assez de représentants
@@ -129,72 +96,40 @@ def train_val_split_dataset(df: pd.DataFrame, val_size: float, random_state: int
 
     output_df = df.copy()
     output_df["split"] = output_df["speaker_id"].map(split_map)
+    output_df = output_df.set_index("audio_id", drop=False)
 
     # 5. Affichage des statistiques de répartition
     print("\n================ STATISTIQUES DES splitS ================")
     for split_name in ["train", "valid"]:
         current_df = output_df[output_df["split"] == split_name]
-        total_hours = current_df["duration_seconds"].sum() / 3600
         clips_pct = (len(current_df) / len(output_df)) * 100 if len(output_df) > 0 else 0
         num_speakers = current_df["speaker_id"].nunique()
-        print(f"{split_name:<12}: {len(current_df):>6} clips ({total_hours:>6.2f} heures, {clips_pct:>5.1f}%) | {num_speakers:>4} locuteurs")
+        print(f"{split_name:<12}: {len(current_df):>6} clips (durée: {current_df['duration'].sum() / 3600:>6.2f} h) | {num_speakers:>4} locuteurs")
     print("=========================================================\n")
 
     return output_df
 
-
-def clean_dataset(config: dict):
+def split_dataset(config: dict):
     """Fonction principale : Charge les métadonnées, applique les nettoyages et sauvegarde."""
     DATASETS = config.get("DATASETS")
     DATASET_path = config.get("DATASET_PATH")
     VAL_SIZE = config.get("VAL_SIZE")
     RANDOM_STATE = config.get("RANDOM_STATE")
 
-    MIN_AUDIO_DURATION = config.get('AUDIO')['MIN_AUDIO_DURATION']
+    # Split corpus datset en train/valid
+    metadata = os.path.join(DATASET_path, f"metadata.csv")
+    
+    if not os.path.exists(metadata):
+        print(f"Fichier introuvable : {metadata}. Ignoré.")
 
-    DATASET_TEST = set([config.get("TEST")])
-    DATASET_TRAIN_VALID = set([config.get("TRAIN"), config.get("VALID")])
+    df = pd.read_csv(metadata, dtype={'audio_category': str})
+    df = df.set_index('audio_id', drop=False)
 
-    for dataset in DATASET_TEST:
-        metadata = os.path.join(DATASET_path, f"metadata_{dataset}.csv")
-        
-        if not os.path.exists(metadata):
-            print(f"Fichier introuvable : {metadata}. Ignoré.")
-            continue
-
-        print(f"Processing dataset : {dataset}...")
-        df = pd.read_csv(metadata)
-        
-        # Application des fonctions de nettoyage
-        df = remove_missing_files(df)
-        df = remove_short_audio(df, min_duration=MIN_AUDIO_DURATION)
-        df = normalize_metadata(df)
-        df = clean_speaker_ids(df)
-        df['split'] = 'test'  # Tous les échantillons de test sont marqués comme 'test'
-        
-        # Sauvegarde finale
-        print(f"✓ Dataset de test {dataset} nettoyé et sauvegardé.\n")
-        df.to_csv(metadata, index=False)
-
-
-    for dataset in DATASET_TRAIN_VALID:
-        metadata = os.path.join(DATASET_path, f"metadata_{dataset}.csv")
-        
-        if not os.path.exists(metadata):
-            print(f"Fichier introuvable : {metadata}. Ignoré.")
-            continue
-
-        print(f"Processing dataset : {dataset}...")
-        df = pd.read_csv(metadata)
-        
-        # Application des fonctions de nettoyage et de split
-        df = remove_missing_files(df)
-        df = remove_short_audio(df, min_duration=MIN_AUDIO_DURATION)
-        df = normalize_metadata(df)
-        df = clean_speaker_ids(df)
-        df = train_val_split_dataset(df, VAL_SIZE, RANDOM_STATE)
-        
-        # Sauvegarde finale
-        
-        print(f"✓ Dataset {dataset} nettoyé et sauvegardé.\n")
-        df.to_csv(metadata, index=False)
+    df_split = df[df['split'] == 'tbd']
+    df_split = train_val_split_dataset(df_split, VAL_SIZE, RANDOM_STATE)
+    
+    # Mise à jour du DataFrame original avec les splits calculés
+    df.update(df_split)
+    
+    # Sauvegarde finale
+    df.to_csv(metadata, index=False)

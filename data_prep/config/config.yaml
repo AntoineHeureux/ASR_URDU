@@ -1,6 +1,6 @@
 REPO_ID: "ASLP-lab/UrduSpeech"
 DATASET_PATH: "/workspace/data"
-DATASETS: ['corpus', 'benchmark']
+DATASETS: ['corpus', 'benchmark', 'cv']
 TRAIN: 'corpus'
 VALID: 'corpus'
 TEST: 'benchmark'
@@ -10,6 +10,6 @@ val_size: 0.1
 ESPNET_DATASET_PATH: "/workspace/espnet/egs2/urdu_dataset/asr1/data"
 AUDIO:
   SAMPLE_RATE : 16000
-  MIN_AUDIO_DURATION : 2
+  MIN_AUDIO_DURATION : 1
   MAX_AUDIO_DURATION : 15
   MAX_SILENCE_SEGMENT : 0.5

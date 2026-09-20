@@ -115,47 +115,43 @@ def normalize_text(text: str) -> str:
 
 def normalize_transcript(config: dict):
     """Lit le fichier pandas, normalise le texte et met à jour le CSV."""
-    DATASETS = config.get("DATASETS", [])
     DATASET_PATH = Path(config.get("DATASET_PATH", "."))
 
-    for dataset in DATASETS:
-        metadata = DATASET_PATH / f"metadata_{dataset}.csv"
+    metadata = Path(DATASET_PATH, "metadata.csv")
 
-        if not metadata.exists():
-            print(f"Fichier introuvable : {metadata}. Passage au suivant.")
-            continue
+    if not metadata.exists():
+        print(f"Fichier introuvable : {metadata}. Passage au suivant.")
 
-        df = pd.read_csv(metadata)
+    df = pd.read_csv(metadata)
 
-        # Si 'transcription' n'est pas dans le CSV, on ne peut rien faire
-        if "transcription" not in df.columns:
-            print(
-                f"Pas de colonne 'transcription' dans {metadata}. Skip."
-            )
-            continue
+    # Si 'transcription' n'est pas dans le CSV, on ne peut rien faire
+    if "transcription" not in df.columns:
+        print(
+            f"Pas de colonne 'transcription' dans {metadata}. Skip."
+        )
 
-        # On sauvegarde l'ancienne version si ce n'est pas déjà fait
-        if "raw_transcription" not in df.columns:
-            df = df.rename(columns={"transcription": "raw_transcription"})
+    # On sauvegarde l'ancienne version si ce n'est pas déjà fait
+    if "raw_transcription" not in df.columns:
+        df = df.rename(columns={"transcription": "raw_transcription"})
 
-        # 1. On traite d'abord les contractions (qui ont besoin des apostrophes et des majuscules/minuscules)
-        df["transcription"] = df["raw_transcription"].apply(clean_contractions)
+    # 1. On traite d'abord les contractions (qui ont besoin des apostrophes et des majuscules/minuscules)
+    df["transcription"] = df["raw_transcription"].apply(clean_contractions)
 
-        # 2. On applique ensuite le nettoyage global (urdu, ponctuation, espaces) sur le résultat des contractions
-        df["transcription"] = df["transcription"].apply(normalize_text)
+    # 2. On applique ensuite le nettoyage global (urdu, ponctuation, espaces) sur le résultat des contractions
+    df["transcription"] = df["transcription"].apply(normalize_text)
 
-        # 3. Supprimer les lignes vides ou uniquement composées d'espaces
-        df = df[df["transcription"].str.strip() != ""]
+    # 3. Supprimer les lignes vides ou uniquement composées d'espaces
+    df = df[df["transcription"].str.strip() != ""]
 
-        # 4. Supprimer les lignes contenant des caractères non-urdu et non-latin
-        df = df[df["transcription"].apply(sentence_contains_cs)]
+    # 4. Supprimer les lignes contenant des caractères non-urdu et non-latin
+    df = df[df["transcription"].apply(sentence_contains_cs)]
 
-        #5. Supprime les descriptions entre crochers
-        df = df[df["transcription"].apply(remove_bracket_transcription)]
+    #5. Supprime les descriptions entre crochers
+    df = df[df["transcription"].apply(remove_bracket_transcription)]
 
-        #6. Supprime les caracteres pashto/sandhi
-        df = df[df["transcription"].apply(remove_pashto)]
+    #6. Supprime les caracteres pashto/sandhi
+    df = df[df["transcription"].apply(remove_pashto)]
 
-        print(f"transcriptions normalisées et nettoyées : {metadata}.")
+    print(f"transcriptions normalisées et nettoyées : {metadata}.")
 
-        df.to_csv(metadata, index=False)
+    df.to_csv(metadata, index=False)

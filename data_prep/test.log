@@ -1,0 +1,44 @@
+Processing dataset for output directory: /workspace/espnet/egs2/urdu_dataset/asr1/data
+Processing train:   0%|          | 0/100 [00:00<?, ?it/s]                                                         Created files in /workspace/espnet/egs2/urdu_dataset/asr1/data/train (100 utterances)
+Processing valid: 0it [00:00, ?it/s]                                    Created files in /workspace/espnet/egs2/urdu_dataset/asr1/data/valid (0 utterances)
+Processing test: 0it [00:00, ?it/s]                                   Created files in /workspace/espnet/egs2/urdu_dataset/asr1/data/test (0 utterances)
+=== Configuration ===
+  -> OK : 0 contrôle(s) en erreur, 0 avertissement(s)
+
+=== train (dataset "corpus") : /workspace/espnet/egs2/urdu_dataset/asr1/data/train ===
+  100 énoncés, 100 enregistrements, 10 locuteurs, 0.12 h (énoncé min/moy/max : 1.8/4.2/9.9 s)
+  [ERREUR] audio: fréquence d'échantillonnage != 16000 Hz (100)
+      - common_voice_ur_31802493: 32000 Hz
+      - common_voice_ur_31812756: 32000 Hz
+      - common_voice_ur_31813529: 32000 Hz
+      - common_voice_ur_31813659: 32000 Hz
+      - common_voice_ur_31813686: 32000 Hz
+      ... +95 autre(s)
+  [AVERT] train_bpe_en: fichier vide (1)
+      - aucune ligne
+  -> ÉCHEC : 1 contrôle(s) en erreur, 1 avertissement(s)
+
+=== valid (dataset "corpus") : /workspace/espnet/egs2/urdu_dataset/asr1/data/valid ===
+  0 énoncés, 0 enregistrements, 0 locuteurs
+  [ERREUR] segments: vide (1)
+      - aucun énoncé
+  [AVERT] train_bpe_ur: fichier vide (1)
+      - aucune ligne
+  [AVERT] train_bpe_en: fichier vide (1)
+      - aucune ligne
+  -> ÉCHEC : 1 contrôle(s) en erreur, 2 avertissement(s)
+
+=== test (dataset "benchmark") : /workspace/espnet/egs2/urdu_dataset/asr1/data/test ===
+  0 énoncés, 0 enregistrements, 0 locuteurs
+  [ERREUR] segments: vide (1)
+      - aucun énoncé
+  [AVERT] train_bpe_ur: fichier vide (1)
+      - aucune ligne
+  [AVERT] train_bpe_en: fichier vide (1)
+      - aucune ligne
+  -> ÉCHEC : 1 contrôle(s) en erreur, 2 avertissement(s)
+
+=== Entre splits ===
+  -> OK : 0 contrôle(s) en erreur, 0 avertissement(s)
+
+Résultat global : ÉCHEC

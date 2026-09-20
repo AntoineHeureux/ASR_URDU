@@ -4,6 +4,7 @@ import requests
 import subprocess
 import shutil
 from dotenv import load_dotenv
+from pathlib import Path
 
 load_dotenv('../.env')
 CV_TOKEN = os.getenv('CV_TOKEN')
@@ -70,7 +71,7 @@ def download_urdu_speech(config: dict):
             f"Code de retour : {e.returncode}"
         )
 
-def download_common_voice(config: dict):
+def download_cv(config: dict):
     # 1. Créer le dossier s'il n'existe pas déjà
     DATASET_PATH = config.get('DATASET_PATH')
     os.makedirs(DATASET_PATH, exist_ok=True)
@@ -90,6 +91,8 @@ def download_common_voice(config: dict):
     # 3. Spécifier le chemin complet du fichier
     filename = "common-voice-scripted-speech-27-0-urdu-19469962.tar.gz"
     filepath = os.path.join(DATASET_PATH, filename)
+
+    '''
     
     # 4. Télécharger le fichier dans le dossier choisi
     with requests.get(download_url, stream=True) as r:
@@ -99,17 +102,39 @@ def download_common_voice(config: dict):
                 f.write(chunk)
                 
     print(f"Fichier CV téléchargé : {filepath}")
+    '''
 
-    # 4. Extraire l'archive .tar.gz dans le dossier spécifié
-    print("Extraction du dataset...")
+    TARGET_DIR = Path(DATASET_PATH, "cv")
+    os.makedirs(TARGET_DIR, exist_ok=True)
+
+    print(f"Extraction du dataset dans {TARGET_DIR} ...")
+
     with tarfile.open(filepath, "r:gz") as tar:
-        # En Python 3.12+, filter='data' protège contre les vulnérabilités liées aux chemins absolus/relatifs
+        members = []
+        prefix_to_remove = "cv-corpus-27.0-2026-09-11/ur/"
+
+        for member in tar.getmembers():
+            # Si le fichier/dossier commence par le préfixe qu'on veut supprimer
+            if member.name.startswith(prefix_to_remove):
+                # On retire le préfixe du chemin (ex: 'cv-corpus-27.0-2026-09-11/ur/clips' -> 'clips')
+                member.name = member.name[len(prefix_to_remove):]
+                if member.name:  # Évite d'ajouter la racine vide
+                    members.append(member)
+            elif "/" in member.name:
+                # Sécurité au cas où le préfixe exact varie légèrement :
+                # On supprime les 2 premiers dossiers parents (ex: 'cv-corpus-27.0-2026-09-11' et 'ur')
+                parts = member.name.split("/", 2)
+                if len(parts) > 2:
+                    member.name = parts[2]
+                    members.append(member)
+
+        # Extraction ciblée directement dans TARGET_DIR
         if hasattr(tarfile, "data_filter"):
-            tar.extractall(path=DATASET_PATH, filter="data")
+            tar.extractall(path=TARGET_DIR, members=members, filter="data")
         else:
-            tar.extractall(path=DATASET_PATH)
-            
-    print(f"Extraction terminée ! Les dossiers se trouvent dans : {DATASET_PATH}")
+            tar.extractall(path=TARGET_DIR, members=members)
+
+    print(f"Extraction terminée ! Les fichiers et dossiers sont directement dans : {TARGET_DIR}")
     
     # 5. (Optionnel) Supprimer l'archive .tar.gz pour gagner de l'espace disque
     os.remove(filepath)
@@ -118,4 +143,4 @@ def download_dataset(config:dict, urdu_speech:bool=False, common_voice:bool=True
     if urdu_speech:
         download_urdu_speech(config)
     if common_voice:
-        download_common_voice(config)
+        download_cv(config)
