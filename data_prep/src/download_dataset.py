@@ -2,13 +2,19 @@ import os
 import tarfile
 import requests
 import subprocess
-import shutil
 from dotenv import load_dotenv
 from pathlib import Path
+import csv
+from datasets import load_dataset, Audio
+import yaml
+import soundfile as sf
+import io
+import librosa
 
 load_dotenv('../.env')
 CV_TOKEN = os.getenv('CV_TOKEN')
 
+ROOT = Path("/workspace/data_prep")
 
 def download_urdu_speech(config: dict):
     """
@@ -73,7 +79,7 @@ def download_urdu_speech(config: dict):
 
 def download_cv(config: dict):
     # 1. Créer le dossier s'il n'existe pas déjà
-    DATASET_PATH = config.get('DATASET_PATH')
+    DATASET_PATH = config['DATASET_PATH']
     os.makedirs(DATASET_PATH, exist_ok=True)
     
     headers = {
@@ -139,8 +145,91 @@ def download_cv(config: dict):
     # 5. (Optionnel) Supprimer l'archive .tar.gz pour gagner de l'espace disque
     os.remove(filepath)
 
-def download_dataset(config:dict, urdu_speech:bool=False, common_voice:bool=True):
+
+
+
+def _to_numpy_mono(audio):
+    """Compatible datasets < 4 (dict) et >= 4 (AudioDecoder torchcodec)."""
+    if isinstance(audio, dict):
+        return audio["array"], audio["sampling_rate"]
+    s = audio.get_all_samples()                    # data: (channels, samples)
+    return s.data.mean(dim=0).numpy(), s.sample_rate
+
+
+def download_ai4bharat(config: dict):
+    DATASET_PATH = config["DATASET_PATH"]
+    TARGET_DIR = os.path.join(DATASET_PATH, "ai4bharat")
+    WAV_DIR = os.path.join(TARGET_DIR, "wavs")
+    os.makedirs(WAV_DIR, exist_ok=True)
+
+    REPO_ID = "ai4bharat/Rasa"
+
+    for split in ["train", "test"]:
+        rows = []
+        ds = load_dataset(
+            REPO_ID, "Urdu", split=split, streaming=True,
+            token=os.getenv("HF_TOKEN"),
+        )
+        ds = ds.cast_column("audio", Audio(decode=False))
+
+        for i, ex in enumerate(ds):
+            spk = "SPEAKER_0001" if ex["gender"] == "Male" else "SPEAKER_0002"
+            utt = f"{spk}-{split}-{i:07d}"
+            path = os.path.abspath(os.path.join(WAV_DIR, f"{utt}.wav"))
+
+            wav, sr = sf.read(io.BytesIO(ex["audio"]["bytes"]), dtype="float32")
+            if wav.ndim > 1:
+                wav = wav.mean(axis=1)  # passage en mono
+            if sr != 16000:
+                wav = librosa.resample(wav, orig_sr=sr, target_sr=16000)
+            sf.write(path, wav, 16000, subtype="PCM_16")
+
+            rows.append({
+                "speaker_id": spk,
+                "audio_category": ex["style"],
+                "audio_clip": utt,
+                "duration": len(wav) / 16000,
+                "duration_type": "short",
+                "transcription": ex["text"].strip(),
+                "path": path,
+                "audio_id": f"{utt}.wav",
+                "dataset": "ai4bharat",
+                "split": split,
+            })
+
+        if not rows:
+            raise RuntimeError("Aucun exemple récupéré : vérifier config 'Urdu' / split.")
+
+        rows.sort(key=lambda r: r["audio_clip"])
+        with open(os.path.join(TARGET_DIR, f"metadata_ai4bharat_{split}.csv"), "w",
+                  newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=rows[0].keys())
+            w.writeheader()
+            w.writerows(rows)
+
+
+def download_dataset(config:dict, urdu_speech:bool=False, common_voice:bool=False, ai4bharat:bool=False):
     if urdu_speech:
         download_urdu_speech(config)
     if common_voice:
         download_cv(config)
+    if ai4bharat:
+        download_ai4bharat(config)
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Télécharge les datasets audio pour l'ourdou.")
+    parser.add_argument("--urdu_speech", action="store_true", help="Télécharger le dataset Urdu Speech.")
+    parser.add_argument("--common_voice", action="store_true", help="Télécharger le dataset Common Voice.")
+    parser.add_argument("--ai4bharat", action="store_true", help="Télécharger le dataset AI4Bharat.")
+    parser.add_argument("--all", action="store_true", help="Télécharger tous les datasets.")
+    parser.add_argument("--config", type=Path, default=ROOT / "config/config.yaml", help="Chemin vers le fichier de configuration JSON.")
+    args = parser.parse_args()
+
+    if args.all:
+        args.urdu_speech = args.common_voice = args.ai4bharat = True
+        
+    # Charger la configuration depuis un fichier JSON ou YAML
+    cfg = yaml.safe_load(args.config.read_text())
+
+    download_dataset(cfg, urdu_speech=args.urdu_speech, common_voice=args.common_voice, ai4bharat=args.ai4bharat)

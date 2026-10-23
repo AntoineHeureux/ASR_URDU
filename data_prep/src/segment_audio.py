@@ -326,7 +326,7 @@ def _process_row(item):
 def segment_audio(config: dict):
     """Segmentation CTC + VAD répartie sur NUM_WORKERS processus (un fichier par tâche)."""
     dataset_path = config.get("DATASET_PATH", "")
-    num_workers = config.get("NUM_WORKERS", 3)
+    num_workers = config.get("NUM_WORKERS", 8)
     batch_size = config.get("CTC_BATCH_SIZE", 8)
 
     metadata = os.path.join(dataset_path, "metadata.csv")

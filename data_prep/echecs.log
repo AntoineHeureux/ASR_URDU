@@ -1,0 +1,18 @@
+[ECHEC] sp0.9-SPEAKER_0001_SPEAKER_0001-train-0024752.wav_000000_000262: [mp3] encodage rc=0, fichier temp=225 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp0.9-SPEAKER_0002_SPEAKER_0002-train-0012245.wav_000000_000464: [opus] encodage rc=0, fichier temp=137 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp0.9-SPEAKER_0172_COMEDY_SHOW_004721_000000_000195: [mp3] encodage rc=0, fichier temp=225 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp0.9-SPEAKER_CV_0172_common_voice_ur_31954301_000000_000298: [mp3] encodage rc=0, fichier temp=405 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp0.9-SPEAKER_CV_0172_common_voice_ur_31954383_000000_000363: [opus] encodage rc=0, fichier temp=137 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp0.9-SPEAKER_CV_0172_common_voice_ur_31954432_000000_000424: [opus] encodage rc=0, fichier temp=137 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp0.9-SPEAKER_CV_0172_common_voice_ur_31967642_000000_000327: [mp3] encodage rc=0, fichier temp=477 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp0.9-SPEAKER_CV_0172_common_voice_ur_31967715_000000_000352: [aac] encodage rc=0, fichier temp=254 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp0.9-SPEAKER_CV_0172_common_voice_ur_31968222_000000_000183: [mp3] encodage rc=0, fichier temp=405 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp0.9-SPEAKER_CV_0172_common_voice_ur_32011558_000000_000327: [mp3] encodage rc=0, fichier temp=297 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp0.9-SPEAKER_CV_0172_common_voice_ur_32012450_000000_000270: [mp3] encodage rc=0, fichier temp=225 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp1.1-SPEAKER_0001_SPEAKER_0001-train-0022994.wav_000000_000267: [aac] encodage rc=0, fichier temp=254 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp1.1-SPEAKER_0002_SPEAKER_0002-train-0007728.wav_000000_000574: [mp3] encodage rc=0, fichier temp=297 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp1.1-SPEAKER_0002_SPEAKER_0002-train-0007780.wav_000000_000253: [mp3] encodage rc=0, fichier temp=261 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp1.1-SPEAKER_0105_INTERVIEW_006469_000000_000443: [aac] encodage rc=0, fichier temp=254 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp1.1-SPEAKER_1014_DRAMA_010231_000000_000248: [opus] encodage rc=0, fichier temp=137 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+[ECHEC] sp1.1-SPEAKER_CV_0412_common_voice_ur_32021797_000000_000478: [aac] encodage rc=0, fichier temp=254 octets, décodage rc=1 | sox WARN wav: Length in output .wav header will be wrong since can't seek to fix it
+Attention : 17 échecs (voir stderr)

@@ -188,6 +188,19 @@ def generate_metadata_common_voice(config: dict):
 
     df.to_csv(Path(DATASET_PATH, f"metadata_cv.csv"), index=False)
 
+def generate_metadata_ai4bharat(config: dict):
+    DATASET_PATH = Path(config.get("DATASET_PATH", "."))
+    df = pd.DataFrame(columns=COLUMNS)
+    for split in ["train", "test"]:
+        metadata_file = Path(DATASET_PATH, "ai4bharat", f"metadata_ai4bharat_{split}.csv")
+        if metadata_file.exists():
+            df_split = pd.read_csv(metadata_file)
+            df_split['dataset'] = 'ai4bharat'
+            df_split['split'] = split
+            df = pd.concat([df, df_split], ignore_index=True)
+        else:
+            print(f"Fichier introuvable : {metadata_file}. Ignoré.")
+    df.to_csv(Path(DATASET_PATH, f"metadata_ai4bharat.csv"), index=False)
 
 def merge_metadata(config: dict):
     DATASETS = config.get("DATASETS", [])
@@ -215,4 +228,5 @@ def merge_metadata(config: dict):
 def generate_metadata(config: dict):
     generate_metadata_urdu_speech(config)
     generate_metadata_common_voice(config)
+    generate_metadata_ai4bharat(config)
     merge_metadata(config)

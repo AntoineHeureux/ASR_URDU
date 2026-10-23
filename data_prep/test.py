@@ -4,9 +4,9 @@ from src.utils import load_config
 #from src.split_dataset import split_dataset
 #from src.normalize_transcript import normalize_transcript
 #from src.segment_audio import segment_audio
-#from src.make_kaldi import make_kaldi
+from src.make_kaldi import make_kaldi
 #from src.test_kaldi import test_kaldi
-from src.convert_to_mono import convert_to_mono
+#from src.convert_to_mono import convert_to_mono
 
 def run_pipeline(config: dict):
     generate_metadata(config)
@@ -23,6 +23,7 @@ if __name__ == "__main__":
     #split_dataset(config)
     #normalize_transcript(config)
     #segment_audio(config)
-    #make_kaldi(config)
+    #convert_to_mono(config)
+    make_kaldi(config)
     #test_kaldi(config)
-    convert_to_mono(config)
+    

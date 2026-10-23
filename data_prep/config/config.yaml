@@ -1,6 +1,14 @@
-REPO_ID: "ASLP-lab/UrduSpeech"
+REPO_ID:
+  - DATASET: UrduSpeech
+    LINK: ASLP-lab/UrduSpeech
+
+  - DATASET: ai4bharat
+    LINK: ai4bharat/Rasa
+
+  - DATASET: CommonVoice
+    LINK: https://mozilladatacollective.com/api/datasets/cmu5x1w3400cyo107st8cgsoq/download
 DATASET_PATH: "/workspace/data"
-DATASETS: ['corpus', 'benchmark', 'cv']
+DATASETS: ['corpus', 'benchmark', 'cv', 'ai4bharat']
 TRAIN: 'corpus'
 VALID: 'corpus'
 TEST: 'benchmark'

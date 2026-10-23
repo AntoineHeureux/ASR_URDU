@@ -4,10 +4,11 @@
 # 1. Installation des paquets requis
 apt-get update && apt-get install -y tmux libsox-fmt-mp3 ffmpeg sox
 
-# 2. Lancement de la session tmux (nommée "espnet")
-tmux new-session -s espnet
+# 2. Lancement de la session tmux en arrière-plan (mode détaché avec -d)
+tmux new-session -d -s espnet
 
-if [ -z "${PS1:-}" ]; then
-    PS1=__dummy__
-fi
-. /workspace/espnet/tools/miniconda/etc/profile.d/conda.sh && conda deactivate && conda activate espnet
+# 3. Activation de l'environnement conda DANS la session tmux
+tmux send-keys -t espnet ". /workspace/espnet/tools/miniconda/etc/profile.d/conda.sh && conda activate espnet" C-m
+
+# 4. Connexion automatique à la session tmux
+tmux attach-session -t espnet
