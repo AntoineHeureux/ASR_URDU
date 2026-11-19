@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
-"""record.py : flux radio/TV en direct -> WAV 16 kHz mono découpés par heure."""
+"""record.py : flux radio/TV en direct -> WAV 16 kHz mono découpés par minutes."""
 import argparse
 import signal
 import subprocess
 import sys
 import time
 from pathlib import Path
-
 import yaml
-
-ROOT = Path("/workspace/asr-pipeline")
-
 
 def build_cmd(url, outdir, slug, sr, seg_s):
     pattern = str(outdir / f"{slug}_%Y%m%d_%H%M%S.wav")
@@ -31,8 +27,8 @@ def build_cmd(url, outdir, slug, sr, seg_s):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--config", type=Path, default=ROOT / "streams.yaml")
-    p.add_argument("--outdir", type=Path, default=ROOT / "data/wav")
+    p.add_argument("--config", type=Path, required=True)
+    p.add_argument("--outdir", type=Path, required=True)
     args = p.parse_args()
 
     cfg = yaml.safe_load(args.config.read_text())

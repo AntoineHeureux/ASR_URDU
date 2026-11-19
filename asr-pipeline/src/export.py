@@ -14,7 +14,7 @@ ROOT = Path("/workspace/asr-pipeline")
 META_DIR = ROOT / "data/meta"
 NAME_RE = re.compile(r"^(?P<channel>[a-z0-9-]+)_(?P<date>\d{8})_(?P<time>\d{6})$")
 
-os.environ['DATABASE_URL'] = "postgresql://postgres:admin@localhost:5432/asr"
+os.environ['DATABASE_URL'] = "postgresql://admin:admin@localhost:5432/asr"
 
 SCHEMA = """
 CREATE EXTENSION IF NOT EXISTS pg_trgm;

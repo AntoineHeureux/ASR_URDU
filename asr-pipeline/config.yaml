@@ -1,4 +1,5 @@
-MODEL_PATH : /workspace/asr-pipeline/models/valid.acc.ave.pth
+MODEL_REPO : antoineheureux/Urdu_ASR
+MODEL_PATH : /workspace/asr-pipeline/models/model.pth
 MODEL_CONFIG : /workspace/asr-pipeline/models/config.yaml
 BEAM_SIZE: 10
 CTC_WEIGHT: 0.3

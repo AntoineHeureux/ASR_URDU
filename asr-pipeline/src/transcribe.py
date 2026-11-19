@@ -17,9 +17,10 @@ def load_model(cfg):
     """Charge le modèle une seule fois."""
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"[init] device={device}")
-    return Speech2Text(
+    return Speech2Text.from_pretrained(
+        cfg["MODEL_REPO"],   # id du dépôt HF
         asr_train_config=cfg["MODEL_CONFIG"],
-        asr_model_file=cfg["MODEL_PATH"],
+        #asr_model_file=cfg["MODEL_PATH"],
         device=device,
         beam_size=cfg["BEAM_SIZE"],
         ctc_weight=cfg["CTC_WEIGHT"],
