@@ -10,7 +10,6 @@ import torch
 import yaml
 from silero_vad import load_silero_vad, get_speech_timestamps
 
-CONFIG = Path("/workspace/asr-pipeline/config.yaml")
 
 def merge_and_split(ts, min_dur, max_dur, max_gap):
     """Fusionne les segments proches, découpe les trop longs, filtre les trop courts."""
@@ -58,10 +57,10 @@ def segment_file(wav_path: Path, out_path: Path, model, cfg) -> bool:
         torch.from_numpy(wav), model,
         sampling_rate=sr_target,
         return_seconds=True,
-        threshold=0.7,
-        min_speech_duration_ms=250,
-        min_silence_duration_ms=100,
-        speech_pad_ms=100,
+        threshold=cfg['THRESHOLD'],
+        min_speech_duration_ms=cfg['MIN_SPEECH_DURATION_MS'],
+        min_silence_duration_ms=cfg['MIN_SILENCE_DURATION_MS'],
+        speech_pad_ms=cfg['SPEECH_PAD_MS'],
     )
     segs = merge_and_split(ts, cfg["MIN_AUDIO_DURATION"],
                            cfg["MAX_AUDIO_DURATION"],
@@ -80,9 +79,9 @@ def segment_file(wav_path: Path, out_path: Path, model, cfg) -> bool:
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("-i", "--input", type=Path, help="fichier .wav ou dossier", default = "data/wav")
-    p.add_argument("-o", "--outdir", type=Path, default=Path("data/segments"))
-    p.add_argument("--config", type=Path, default=CONFIG)
+    p.add_argument("-i", "--input", type=Path, help="fichier .wav ou dossier", default = "/app/data/audio/wav")
+    p.add_argument("-o", "--outdir", type=Path, default=Path("/app/data/audio/segments"))
+    p.add_argument("--config", type=Path, default="/app/config/config.yaml")
     args = p.parse_args()
 
     cfg = yaml.safe_load(args.config.read_text())

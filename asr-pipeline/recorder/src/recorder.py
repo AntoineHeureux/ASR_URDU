@@ -27,8 +27,8 @@ def build_cmd(url, outdir, slug, sr, seg_s):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--config", type=Path, required=True)
-    p.add_argument("--outdir", type=Path, required=True)
+    p.add_argument("--config", type=Path, default="/app/config/streams.yaml")
+    p.add_argument("--outdir", type=Path, default="/app/data/audio/wav")
     args = p.parse_args()
 
     cfg = yaml.safe_load(args.config.read_text())
@@ -59,8 +59,8 @@ def main():
                 st["retry_at"] = time.time() + st["backoff"]
             if time.time() >= st.get("retry_at", 0):
                 cmd = build_cmd(st["cfg"]["url"], args.outdir, slug,
-                                cfg.get("sample_rate", 16000),
-                                cfg.get("segment_seconds", 60))
+                                cfg.get("SAMPLE_RATE", 16000),
+                                cfg.get("SEGMENT_SECONDS", 60))
                 st["proc"] = subprocess.Popen(cmd)
                 st["started"] = time.time()
                 print(f"[ok] {slug} : enregistrement démarré")

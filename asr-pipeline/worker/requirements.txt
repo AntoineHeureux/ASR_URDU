@@ -1,0 +1,7 @@
+# requirements.txt  (torch/torchaudio installés avant, voir Dockerfile)
+numpy==2.4.6
+soundfile==0.14.0
+PyYAML==6.0.3
+silero-vad==6.2.1
+psycopg[binary]==3.3.6
+espnet==202604

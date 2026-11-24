@@ -1,0 +1,193 @@
+absl-py==2.5.0
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.1
+aiosignal==1.4.0
+annotated-doc==0.0.4
+annotated-types==0.7.0
+antlr4-python3-runtime==4.9.3
+anyio==4.14.1
+attrs==26.1.0
+audioread==3.1.0
+backports.zstd @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_backports.zstd_1781450817/work
+boltons @ file:///home/conda/feedstock_root/build_artifacts/boltons_1781879428892/work
+Brotli @ file:///home/conda/feedstock_root/build_artifacts/brotli-split_1764016952863/work
+certifi @ file:///home/conda/feedstock_root/build_artifacts/certifi_1781719850827/work/certifi
+cffi @ file:///home/conda/feedstock_root/build_artifacts/cffi_1758716087526/work
+charset-normalizer @ file:///home/conda/feedstock_root/build_artifacts/charset-normalizer_1783505251992/work
+click==8.4.2
+cloudpickle==3.1.2
+conda @ file:///home/sat_bot/base/conda-bld/conda_1723593956404/work
+conda-libmamba-solver @ file:///home/conda/feedstock_root/build_artifacts/conda-libmamba-solver_1742219570693/work/src
+conda-package-handling @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_conda-package-handling_1781015592/work
+conda_package_streaming @ file:///home/conda/feedstock_root/build_artifacts/conda-package-streaming_1781292971987/work
+ConfigArgParse==1.7.5
+contourpy==1.3.3
+cryptography @ file:///home/conda/feedstock_root/build_artifacts/cryptography-split_1781385263074/work
+ctc-forced-aligner @ git+https://github.com/MahmoudAshraf97/ctc-forced-aligner.git@11855d1de76af2b490dd2e8e2db2661805ae90a0
+ctc_segmentation @ git+https://github.com/espnet/ctc-segmentation.git@9b9ea1de551bd0ba33e36821049a3e4d8c20c2ef
+cycler==0.12.1
+Cython==3.2.8
+cytoolz==1.1.0
+dask==2026.7.0
+dask-jobqueue==0.9.0
+datasets==5.0.0
+decorator==5.3.1
+defusedxml==0.7.1
+dill==0.4.1
+Distance==0.1.3
+distributed==2026.7.0
+dotenv==0.9.9
+editdistance==0.8.1
+einops==0.8.2
+# Editable Git install with no remote (espnet==202604)
+-e /workspace/espnet
+espnet-model-zoo==0.1.7
+fairscale==0.4.13
+filelock==3.29.7
+flash_attn==2.8.3.post1
+flatbuffers==25.12.19
+fonttools==4.63.0
+frozenlist==1.8.0
+fsspec==2026.4.0
+g2p_en @ git+https://github.com/espnet/g2p.git@053dfa94811efc6370bbdb0ff9777be4a5cb0b84
+gitdb==4.0.12
+GitPython==3.1.50
+grpcio==1.82.1
+h11==0.16.0
+h2 @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_h2_1756364871/work
+hf-xet==1.5.1
+hpack @ file:///home/conda/feedstock_root/build_artifacts/hpack_1782283902770/work
+httpcore==1.0.9
+httpx==0.28.1
+huggingface_hub==1.23.0
+humanfriendly==10.0
+hydra-core==1.3.4
+hyperframe @ file:///home/conda/feedstock_root/build_artifacts/hyperframe_1737618333194/work
+idna @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_idna_1781620148/work
+inflect==7.5.0
+intervaltree==3.2.1
+Jinja2==3.1.6
+joblib==1.5.3
+jsonpatch @ file:///home/conda/feedstock_root/build_artifacts/jsonpatch_1733814567314/work
+jsonpointer @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_jsonpointer_1774311356/work
+kaldiio==2.18.1
+kiwisolver==1.5.0
+lazy-loader==0.5
+lhotse==1.33.0
+libmambapy @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_libmambapy_1780948903/work/libmambapy
+librosa==0.11.0
+lightning==2.6.5
+lightning-utilities==0.15.3
+llvmlite==0.48.0
+locket==1.0.0
+Markdown==3.10.2
+markdown-it-py==4.2.0
+MarkupSafe==3.0.3
+matplotlib==3.11.0
+mdurl==0.1.2
+more-itertools==11.1.0
+mpmath==1.3.0
+msgpack==1.2.1
+multidict==6.7.1
+multiprocess==0.70.19
+narwhals==2.23.0
+networkx==3.6.1
+nltk==3.10.0
+numba==0.66.0
+numpy==2.4.6
+nvidia-cublas-cu12==12.4.5.8
+nvidia-cuda-cupti-cu12==12.4.127
+nvidia-cuda-nvrtc-cu12==12.4.127
+nvidia-cuda-runtime-cu12==12.4.127
+nvidia-cudnn-cu12==9.1.0.70
+nvidia-cufft-cu12==11.2.1.3
+nvidia-cufile-cu12==1.13.1.3
+nvidia-curand-cu12==10.3.5.147
+nvidia-cusolver-cu12==11.6.1.9
+nvidia-cusparse-cu12==12.3.1.170
+nvidia-cusparselt-cu12==0.6.2
+nvidia-nccl-cu12==2.21.5
+nvidia-nvjitlink-cu12==12.4.127
+nvidia-nvshmem-cu12==3.3.20
+nvidia-nvtx-cu12==12.4.127
+omegaconf==2.3.1
+onnxruntime==1.28.0
+packaging @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_1777103621/work
+pandas==3.0.3
+partd==1.4.2
+pillow==12.3.0
+platformdirs==4.10.0
+pluggy @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pluggy_1764896838/work
+pooch==1.9.0
+propcache==0.5.2
+protobuf==7.35.1
+psutil==7.2.2
+psycopg==3.3.6
+psycopg-binary==3.3.6
+pyarrow==25.0.0
+pycosat @ file:///home/conda/feedstock_root/build_artifacts/pycosat_1757744639790/work
+pycparser @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pycparser_1779293633/work
+pydantic==2.13.4
+pydantic_core==2.46.4
+Pygments==2.20.0
+pyOpenSSL @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pyopenssl_1781402255/work
+pyparsing==3.3.2
+PySocks @ file:///home/conda/feedstock_root/build_artifacts/pysocks_1733217236728/work
+python-dateutil==2.9.0.post0
+python-dotenv==1.2.3
+pytorch-lightning==2.6.5
+pytorch-ranger==0.1.1
+PyYAML==6.0.3
+regex==2026.7.10
+requests @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_requests_1778851103/work
+resampy==0.4.3
+rich==15.0.0
+ruamel.yaml @ file:///home/conda/feedstock_root/build_artifacts/ruamel.yaml_1698138646050/work
+ruamel.yaml.clib @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_ruamel.yaml.clib_1766159515/work
+safetensors==0.8.0
+scikit-learn==1.9.0
+scipy==1.18.0
+sentencepiece==0.2.1
+sentry-sdk==2.64.0
+setuptools==73.0.1
+shellingham==1.5.4
+silero-vad==6.2.1
+six==1.17.0
+smmap==5.0.3
+sortedcontainers==2.4.0
+soundfile==0.14.0
+soxr==1.1.0
+sympy==1.13.1
+tabulate==0.10.0
+tblib==3.2.2
+tensorboard==2.21.0
+tensorboard-data-server==0.7.2
+threadpoolctl==3.6.0
+tokenizers==0.22.2
+toolz @ file:///home/conda/feedstock_root/build_artifacts/toolz_1760707739667/work
+torch==2.6.0+cu124
+torch-complex==0.4.4
+torch-optimizer==0.3.0
+torchaudio==2.6.0+cu124
+TorchCodec==0.2.1+cu124
+torchmetrics==1.9.0
+torchvision==0.21.0+cu124
+tornado==6.5.7
+tqdm @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_tqdm_1783440211/work
+transformers==5.13.1
+triton==3.2.0
+typeguard==4.5.2
+typer==0.26.8
+typing-inspection==0.4.2
+typing_extensions @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_typing_extensions_1783002732/work
+Unidecode==1.4.0
+urllib3 @ file:///home/conda/feedstock_root/build_artifacts/urllib3_1778188571305/work
+uroman==1.3.1.1
+wandb==0.28.0
+Werkzeug==3.1.8
+wheel==0.47.0
+xxhash==3.8.1
+yarl==1.24.2
+zict==3.0.0
+zstandard==0.25.0
+

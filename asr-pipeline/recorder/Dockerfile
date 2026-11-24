@@ -14,14 +14,14 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-RUN mkdir -p /app/audio/wav /app/config \
-    && chown -R recorder:recorder /app/audio
+RUN mkdir -p /app/data/audio/wav /app/config \
+    && chown -R recorder:recorder /app/data
 
 COPY --chown=recorder:recorder src/recorder.py ./recorder.py
 COPY --chown=recorder:recorder config/streams.yaml ./config/streams.yaml
 
-VOLUME /app/audio/wav
 USER recorder
+VOLUME /app/data
 
 ENTRYPOINT ["python", "recorder.py"]
-CMD ["--config", "/app/config/streams.yaml", "--outdir", "/app/audio/wav"]
+CMD ["--config", "/app/config/streams.yaml", "--outdir", "/app/data/audio/wav"]

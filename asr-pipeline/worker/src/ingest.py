@@ -1,15 +1,14 @@
+#!/usr/bin/env python3
 """ingest.py : audio/vidéo brut -> WAV mono 16 kHz PCM 16 bits."""
 
-#!/usr/bin/env python3
-
+import os
 import argparse
 import subprocess
 import sys
 from pathlib import Path
 
 EXTS = {".mp3", ".mp4", ".m4a", ".aac", ".ogg", ".opus", ".flac",
-        ".wav", ".mkv", ".ts", ".webm", ".avi", ".mov", ".webm"}
-
+        ".wav", ".mkv", ".ts", ".webm", ".avi", ".mov"}
 
 def convert(src: Path, dst: Path, sr: int = 16000) -> bool:
     """Convertit src en dst. Retourne True si OK."""
@@ -18,7 +17,7 @@ def convert(src: Path, dst: Path, sr: int = 16000) -> bool:
         return True
 
     dst.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dst.with_suffix(".tmp.wav")  # écriture atomique
+    tmp = dst.with_suffix(".wav.part")  # écriture atomique
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-i", str(src),
@@ -26,6 +25,8 @@ def convert(src: Path, dst: Path, sr: int = 16000) -> bool:
         "-ac", "1",               # mono
         "-ar", str(sr),           # 16 kHz
         "-c:a", "pcm_s16le",      # PCM 16 bits
+        "-f",
+        "wav",
         str(tmp),                 # replacer nom par radio_%Y%m%d_%H%M%S.wav
     ]
     res = subprocess.run(cmd, capture_output=True, text=True)
@@ -42,7 +43,7 @@ def convert(src: Path, dst: Path, sr: int = 16000) -> bool:
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("input", type=Path, help="fichier ou dossier brut")
-    p.add_argument("-o", "--outdir", type=Path, default=Path("data/wav"))
+    p.add_argument("-o", "--outdir", type=Path, default=Path("/app/data/audio/wav"))
     p.add_argument("--sr", type=int, default=16000)
     args = p.parse_args()
 

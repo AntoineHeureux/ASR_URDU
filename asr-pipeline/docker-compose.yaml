@@ -1,0 +1,46 @@
+services:
+  db:
+    build: ./db
+    image: db:test
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - asr-network
+    environment:
+      - POSTGRES_USER=ADMIN
+      - POSTGRES_PASSWORD=ADMIN
+      - POSTGRES_DB=db
+    restart: "unless-stopped"
+
+  worker:
+    build: ./worker
+    image: worker:test
+    networks:
+      - asr-network
+    volumes:
+      - /home/antoinelheureux/Documents/ASR_URDU/asr-pipeline/data:/app/data:z
+    environment:
+      - DATABASE_URL=postgresql://ADMIN:ADMIN@db:5432/db
+    restart: "unless-stopped"
+    cpus: 4
+    stop_grace_period: 30m
+    depends_on:
+      db:
+        condition: service_healthy
+
+  recorder:
+    build: ./recorder
+    image: recorder:test
+    volumes:
+      - /home/antoinelheureux/Documents/ASR_URDU/asr-pipeline/data/audio:/app/data/audio:z
+    cpus: 1
+    restart: "unless-stopped"
+    environment:
+      - TZ=Asia/Karachi
+
+volumes:
+  db-data:
+
+networks:
+  # The presence of these objects is sufficient to define them
+  asr-network: {}

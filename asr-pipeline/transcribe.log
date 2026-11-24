@@ -1,5 +1,0 @@
-Failed to import Flash Attention, using ESPnet default: No module named 'flash_attn_2_cuda'
-[init] device=cuda
-WARNING:root:Using legacy_rel_pos and it will be deprecated in the future.
-WARNING:root:Using legacy_rel_selfattn and it will be deprecated in the future.
-[ok] audio_test: 2/2 segments, 0 erreurs, RTF=0.429

@@ -1,9 +1,0 @@
-MODEL_REPO : antoineheureux/Urdu_ASR
-MODEL_PATH : /workspace/asr-pipeline/models/model.pth
-MODEL_CONFIG : /workspace/asr-pipeline/models/config.yaml
-BEAM_SIZE: 10
-CTC_WEIGHT: 0.3
-SAMPLE_RATE : 16000
-MIN_AUDIO_DURATION : 1
-MAX_AUDIO_DURATION : 15
-MAX_SILENCE_SEGMENT : 0.5

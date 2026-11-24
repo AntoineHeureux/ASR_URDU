@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """transcribe.py : WAV + segments VAD -> transcription JSON avec timestamps absolus."""
+import os
 import argparse
 import json
 import sys
@@ -10,21 +11,20 @@ import torch
 import yaml
 from espnet2.bin.asr_inference import Speech2Text
 
-CONFIG = Path("/workspace/asr-pipeline/config.yaml")
-ROOT = Path("/workspace/asr-pipeline")
-
-def load_model(cfg):
+def load_model(cfg, hf=False):
     """Charge le modèle une seule fois."""
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = "cpu"
+    torch.set_num_threads(int(cfg.get("NUM_THREADS", os.cpu_count())))
     print(f"[init] device={device}")
+
     return Speech2Text.from_pretrained(
-        cfg["MODEL_REPO"],   # id du dépôt HF
         asr_train_config=cfg["MODEL_CONFIG"],
-        #asr_model_file=cfg["MODEL_PATH"],
+        asr_model_file=cfg['MODEL_PATH'],
         device=device,
         beam_size=cfg["BEAM_SIZE"],
         ctc_weight=cfg["CTC_WEIGHT"],
         nbest=1,
+        quantize_asr_model=True,
     )
 
 def transcribe_file(stem, wav_dir, seg_dir, out_dir, s2t, sr_target):
@@ -75,6 +75,10 @@ def transcribe_file(stem, wav_dir, seg_dir, out_dir, s2t, sr_target):
         if (i + 1) % 20 == 0:
             print(f"  {stem}: {i + 1}/{len(segments)}")
 
+    if segments and n_err / len(segments) > 0.1:
+        print(f"[ERREUR] {stem}: trop d'erreurs ({n_err})", file=sys.stderr)
+        return False   # avant d'écrire le JSON
+    
     out_dir.mkdir(parents=True, exist_ok=True)
     tmp = out_path.with_suffix(".tmp")
     tmp.write_text(json.dumps(results, ensure_ascii=False, indent=1))
@@ -88,11 +92,11 @@ def transcribe_file(stem, wav_dir, seg_dir, out_dir, s2t, sr_target):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("-i", "--input", nargs="?", type=Path, default=ROOT / "data/wav",
-                   help="fichier .wav ou dossier (défaut: data/wav)")
-    p.add_argument("--seg-dir", type=Path, default=ROOT / "data/segments")
-    p.add_argument("--out-dir", type=Path, default=ROOT / "data/transcripts")
-    p.add_argument("--config", type=Path, default=CONFIG)
+    p.add_argument("-i", "--input", nargs="?", type=Path, default="/app/data/audio/wav",
+                   help="fichier .wav ou dossier (défaut: /ap/data/audio/wav)")
+    p.add_argument("--seg-dir", type=Path, default="/app/data/audio/segments")
+    p.add_argument("--out-dir", type=Path, default="/app/data/audio/transcripts")
+    p.add_argument("--config", type=Path, default="/app/config/config.yaml")
     args = p.parse_args()
 
     cfg = yaml.safe_load(args.config.read_text())

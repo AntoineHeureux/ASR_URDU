@@ -8,13 +8,10 @@ import unicodedata
 from pathlib import Path
 import re
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 import psycopg  # pip install "psycopg[binary]"
 
-ROOT = Path("/workspace/asr-pipeline")
-META_DIR = ROOT / "data/meta"
-NAME_RE = re.compile(r"^(?P<channel>[a-z0-9-]+)_(?P<date>\d{8})_(?P<time>\d{6})$")
-
-os.environ['DATABASE_URL'] = "postgresql://admin:admin@localhost:5432/asr"
+NAME_RE = re.compile(r"^(?P<channel>[a-zA-Z0-9-]+)_(?P<date>\d{8})_(?P<time>\d{6})$")
 
 SCHEMA = """
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
@@ -50,16 +47,16 @@ def normalize(text: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", text).split())
 
 
-def read_meta(stem: str) -> dict:
+def read_meta(stem, meta_dir):
+    """Nom de fichier en repli, sidecar JSON prioritaire."""
     meta = {}
     m = NAME_RE.match(stem)
-    if m:  # repli : déduit du nom de fichier
+    if m:
         meta["channel"] = m["channel"]
         meta["aired_at"] = datetime.strptime(
-            m["date"] + m["time"], "%Y%m%d%H%M%S"
-        ).replace(tzinfo=timezone.utc).isoformat()
-    sidecar = META_DIR / f"{stem}.json"
-    if sidecar.exists():  # le JSON écrase le nom de fichier
+            m["date"] + m["time"], "%Y%m%d%H%M%S").replace(tzinfo=ZoneInfo("Asia/Karachi"))
+    sidecar = meta_dir / f"{stem}.json"
+    if sidecar.exists():
         meta.update(json.loads(sidecar.read_text()))
     return meta
 
@@ -86,7 +83,7 @@ def load_episode(conn, json_path: Path, meta: dict) -> int:
                        show     = COALESCE(EXCLUDED.show,     episodes.show),
                        aired_at = COALESCE(EXCLUDED.aired_at, episodes.aired_at),
                        status   = 'loaded',
-                       loaded_at = now() AT TIME ZONE 'UTC'
+                       loaded_at = now()
                 RETURNING id
                 """,
                 (name, meta.get("channel"), meta.get("show"), meta.get("aired_at")),
@@ -104,8 +101,9 @@ def load_episode(conn, json_path: Path, meta: dict) -> int:
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("input", nargs="?", type=Path, default=ROOT / "data/transcripts",
+    p.add_argument("input", nargs="?", type=Path, default="data/transcripts",
                    help="fichier .json ou dossier (défaut: data/transcripts)")
+    p.add_argument("--meta-dir", type=Path, default="/app/data/audio/meta"),
     p.add_argument("--dsn", default=os.environ.get("DATABASE_URL"),
                    help="ex. postgresql://user:pass@localhost:5432/asr (ou env DATABASE_URL)")
     p.add_argument("--init-only", action="store_true", help="crée le schéma puis quitte")
@@ -128,7 +126,7 @@ def main():
 
         for f in files:
             try:
-                meta = read_meta(f.stem)
+                meta = read_meta(f.stem, args.meta_dir)
                 n = load_episode(conn, f, meta)
                 print(f"[ok] {f.stem}: {n} segments")
             except Exception as e:

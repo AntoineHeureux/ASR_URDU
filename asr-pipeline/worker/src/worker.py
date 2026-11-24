@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """worker.py : surveille data/wav et enchaîne segment -> transcribe -> export."""
+import os
 import argparse
 import json
 import re
@@ -8,6 +9,7 @@ import sys
 import time
 import traceback
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import psycopg
@@ -15,11 +17,11 @@ import yaml
 from silero_vad import load_silero_vad
 
 sys.path.insert(0, str(Path(__file__).parent))   # import des scripts voisins
-from src import export
-from src import segment
-from src import transcribe
+import export
+import segment
+import transcribe
 
-ROOT = Path("/workspace/asr-pipeline")
+
 NAME_RE = re.compile(r"^(?P<channel>[a-zA-Z0-9-]+)_(?P<date>\d{8})_(?P<time>\d{6})$")
 
 stop = False
@@ -28,20 +30,6 @@ def handle_signal(sig, frame):
     global stop
     stop = True
     print("[worker] arrêt demandé, fin de l'épisode en cours...")
-
-
-def read_meta(stem, meta_dir):
-    """Nom de fichier en repli, sidecar JSON prioritaire."""
-    meta = {}
-    m = NAME_RE.match(stem)
-    if m:
-        meta["channel"] = m["channel"]
-        meta["aired_at"] = datetime.strptime(
-            m["date"] + m["time"], "%Y%m%d%H%M%S").astimezone().isoformat()
-    sidecar = meta_dir / f"{stem}.json"
-    if sidecar.exists():
-        meta.update(json.loads(sidecar.read_text()))
-    return meta
 
 
 def pending_episodes(conn, wav_dir, failed_dir, settle_s):
@@ -71,7 +59,7 @@ def process(stem, conn, vad, s2t, cfg, dirs, delete_wav):
                                       s2t, cfg["SAMPLE_RATE"]):
         raise RuntimeError("transcription échouée")
 
-    meta = read_meta(stem, dirs["meta"])
+    meta = export.read_meta(stem, dirs["meta"])
     if not meta:
         print(f"[warn] {stem}: aucune métadonnée", file=sys.stderr)
     n = export.load_episode(conn, tr_path, meta)
@@ -83,8 +71,8 @@ def process(stem, conn, vad, s2t, cfg, dirs, delete_wav):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--config", type=Path, default=ROOT / "config.yaml")
-    p.add_argument("--data", type=Path, default=ROOT / "data")
+    p.add_argument("--config", type=Path, default="/app/config/config.yaml")
+    p.add_argument("--data", type=Path, default="/app/data/audio")
     p.add_argument("--dsn", default=None, help="sinon variable DATABASE_URL")
     p.add_argument("--interval", type=int, default=30, help="secondes entre deux scans")
     p.add_argument("--settle", type=int, default=120,
@@ -94,7 +82,6 @@ def main():
                    help="supprime le WAV une fois chargé en base")
     args = p.parse_args()
 
-    import os
     dsn = args.dsn or os.environ.get("DATABASE_URL")
     if not dsn:
         sys.exit("DSN manquant : --dsn ou variable DATABASE_URL")
@@ -115,7 +102,7 @@ def main():
 
     while not stop:
         try:
-            with psycopg.connect(dsn) as conn:
+            with psycopg.connect(dsn, autocommit = True) as conn:
                 conn.execute(export.SCHEMA)
                 conn.commit()
                 todo = pending_episodes(conn, dirs["wav"], dirs["failed"], args.settle)
@@ -126,12 +113,17 @@ def main():
                         break
                     try:
                         process(stem, conn, vad, s2t, cfg, dirs, args.delete_wav)
+                    except (psycopg.OperationalError, psycopg.InterfaceError):
+                        raise
                     except Exception as e:
                         traceback.print_exc()
                         (dirs["failed"] / f"{stem}.txt").write_text(str(e))
                         print(f"[ERREUR] {stem}: {e} (marqué en échec)", file=sys.stderr)
-        except psycopg.OperationalError as e:
-            print(f"[warn] base indisponible: {e}", file=sys.stderr)
+
+        except (psycopg.OperationalError, psycopg.InterfaceError) as e:
+            print(f"[worker] base indisponible, nouvelle tentative : {e}", file=sys.stderr)
+
+
 
         if args.once:
             break
