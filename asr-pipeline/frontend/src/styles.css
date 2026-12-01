@@ -1,0 +1,382 @@
+:root {
+  --paper: #eef1f0;
+  --surface: #fbfcfb;
+  --ink: #16202c;
+  --slate: #566474;
+  --rule: #c9d2d7;
+  --lapis: #2547a8;
+  --lapis-dark: #1a3480;
+  --marker: #f4c430;
+  --danger: #a3341f;
+  --font-ui: "Bricolage Grotesque Variable", "Noto Nastaliq Urdu", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lapis);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.shell {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 5rem;
+}
+
+/* ---- Masthead ---- */
+
+.wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0;
+  font-size: clamp(2.75rem, 8vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.wordmark-ur {
+  font-family: "Noto Nastaliq Urdu", serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--lapis);
+}
+
+.tagline {
+  margin: 0.5rem 0 0;
+  max-width: 36ch;
+  font-size: 1.15rem;
+  color: var(--slate);
+}
+
+/* ---- Search ---- */
+
+.searchbar {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.searchbar input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 1rem;
+  font-size: 1.5rem;
+  line-height: 2;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+
+.searchbar button {
+  padding: 0 1.75rem;
+  font-weight: 650;
+  color: #fff;
+  background: var(--lapis);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.searchbar button:hover {
+  background: var(--lapis-dark);
+}
+
+/* ---- Filters ---- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: end;
+  margin-top: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--slate);
+}
+
+.field select,
+.field input {
+  padding: 0.4rem 0.6rem;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.zone {
+  margin-inline-start: auto;
+}
+
+.zone [role="group"] {
+  display: flex;
+}
+
+.zone button {
+  padding: 0.4rem 0.8rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.zone button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.zone button:last-child {
+  border-radius: 0 4px 4px 0;
+  border-inline-start: 0;
+}
+
+.zone button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+/* ---- Messages ---- */
+
+.note {
+  max-width: 42ch;
+  margin: 2.5rem 0;
+  font-size: 1.1rem;
+  color: var(--slate);
+}
+
+.note p {
+  margin: 0 0 0.75rem;
+}
+
+.note button,
+.pager button {
+  padding: 0.45rem 1rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.note.error {
+  color: var(--danger);
+}
+
+.count {
+  margin: 1.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--slate);
+}
+
+/* ---- Results ---- */
+
+.hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hit {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.hit-meta {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  font-size: 0.9rem;
+  color: var(--slate);
+}
+
+.hit-meta p,
+.hit-meta time {
+  margin: 0;
+}
+
+.hit-meta .hit-source {
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.ur {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 2.3;
+}
+
+mark {
+  padding: 0 0.1em;
+  color: var(--ink);
+  background: var(--marker);
+  border-radius: 2px;
+  box-decoration-break: clone;
+}
+
+/* ---- Player: the strip is the recording, the yellow block is the match ---- */
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: #fff;
+  background: var(--lapis);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.play:hover {
+  background: var(--lapis-dark);
+}
+
+.track {
+  flex: 1;
+  min-width: 0;
+}
+
+.strip {
+  position: relative;
+  height: 1.75rem;
+  cursor: pointer;
+}
+
+.strip::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 2px;
+  background: var(--slate);
+  transform: translateY(-50%);
+}
+
+.strip-seg {
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  background: var(--marker);
+  border-radius: 2px;
+}
+
+.strip-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--lapis);
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--slate);
+  font-variant-numeric: tabular-nums;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Pager ---- */
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  color: var(--slate);
+}
+
+.pager button:disabled {
+  color: var(--slate);
+  border-color: var(--rule);
+  cursor: default;
+}
+
+/* ---- Small screens ---- */
+
+@media (max-width: 40rem) {
+  .hit {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .searchbar {
+    flex-direction: column;
+  }
+
+  .searchbar button {
+    padding: 0.75rem;
+  }
+
+  .zone {
+    margin-inline-start: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}

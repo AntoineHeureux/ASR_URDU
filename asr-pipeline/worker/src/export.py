@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""load_db.py : transcriptions JSON -> PostgreSQL (avec index de recherche)."""
+"""export.py : transcriptions JSON -> PostgreSQL (avec index de recherche)."""
 import argparse
 import json
 import os
@@ -7,7 +7,7 @@ import sys
 import unicodedata
 from pathlib import Path
 import re
-from datetime import datetime, timezone
+from datetime import datetime
 from zoneinfo import ZoneInfo
 import psycopg  # pip install "psycopg[binary]"
 
@@ -15,9 +15,10 @@ NAME_RE = re.compile(r"^(?P<channel>[a-zA-Z0-9-]+)_(?P<date>\d{8})_(?P<time>\d{6
 
 SCHEMA = """
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS episodes (
-    id          SERIAL PRIMARY KEY,
+    id          INTEGER PRIMARY KEY,
     name        TEXT UNIQUE NOT NULL,      -- = stem du fichier (ex. radio_20261004_080000)
     channel     TEXT,
     show        TEXT,
@@ -40,8 +41,26 @@ CREATE TABLE IF NOT EXISTS segments (
 
 CREATE INDEX IF NOT EXISTS segments_tsv_idx  ON segments USING GIN (tsv);
 CREATE INDEX IF NOT EXISTS segments_trgm_idx ON segments USING GIN (text gin_trgm_ops);
-"""
 
+CREATE TABLE IF NOT EXISTS chunks (
+  id              BIGSERIAL PRIMARY KEY,
+  episode_id      INTEGER NOT NULL REFERENCES episodes(id) ON DELETE CASCADE,
+  idx_start       INT NOT NULL,          -- premier segment inclus
+  idx_end         INT NOT NULL,          -- dernier segment inclus
+  start_s         REAL NOT NULL,
+  end_s           REAL NOT NULL,
+  text            TEXT NOT NULL,         -- segments concaténés dans l'ordre
+  text_tsv        TSVECTOR,              -- pour la recherche hybride
+  chunking_ver    SMALLINT NOT NULL,     -- version de la règle de découpage
+  embedding       vector(1024),          -- NULL tant que non calculé
+  embedding_model TEXT,                  -- ex. 'intfloat/multilingual-e5-large-instruct'
+  embedded_at     TIMESTAMPTZ,
+  UNIQUE (episode_id, idx_start, idx_end, chunking_ver)
+);
+
+CREATE INDEX IF NOT EXISTS chunks_embedding_idx ON chunks USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS chunks_tsv_idx ON chunks USING gin (text_tsv);
+"""
 
 def normalize(text: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", text).split())
@@ -91,6 +110,7 @@ def load_episode(conn, json_path: Path, meta: dict) -> int:
             episode_id = cur.fetchone()[0]
 
             cur.execute("DELETE FROM segments WHERE episode_id = %s", (episode_id,))
+            cur.execute("DELETE FROM chunks WHERE episode_id = %s", (episode_id,))
             with cur.copy(
                 "COPY segments (episode_id, idx, start_s, end_s, text, score) FROM STDIN"
             ) as cp:

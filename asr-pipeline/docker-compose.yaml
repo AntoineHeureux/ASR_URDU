@@ -6,11 +6,18 @@ services:
       - db-data:/var/lib/postgresql/data
     networks:
       - asr-network
+    ports:
+      - "127.0.0.1:5432:5432"
     environment:
       - POSTGRES_USER=ADMIN
       - POSTGRES_PASSWORD=ADMIN
       - POSTGRES_DB=db
     restart: "unless-stopped"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ADMIN -d db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   worker:
     build: ./worker
@@ -18,7 +25,7 @@ services:
     networks:
       - asr-network
     volumes:
-      - /home/antoinelheureux/Documents/ASR_URDU/asr-pipeline/data:/app/data:z
+      - ./data:/app/data:z
     environment:
       - DATABASE_URL=postgresql://ADMIN:ADMIN@db:5432/db
     restart: "unless-stopped"
@@ -27,6 +34,19 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  embed:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-ipex-latest
+    command: --model-id intfloat/multilingual-e5-large-instruct
+    ports:
+      - "127.0.0.1:8080:80"
+    networks:
+      - asr-network
+    volumes:
+      - tei_data:/data
+    restart: "unless-stopped"
+    cpus: 4
+    mem_limit: 3g
 
   recorder:
     build: ./recorder
@@ -40,7 +60,7 @@ services:
 
 volumes:
   db-data:
+  tei_data:
 
 networks:
-  # The presence of these objects is sufficient to define them
   asr-network: {}

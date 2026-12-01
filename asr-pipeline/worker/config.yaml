@@ -13,3 +13,9 @@ THRESHOLD: 0.7
 MIN_SPEECH_DURATION_MS: 250
 MIN_SILENCE_DURATION_MS: 100
 SPEECH_PAD_MS: 100
+# --- embedding -----------------------------------------------------------
+CHUNKING_VER: 1          # à incrémenter si tu changes la règle de découpage
+CHUNK_MAX_CHARS: 1200    # reste sous les 512 tokens du modèle
+CHUNK_MAX_S: 90          # durée max d'un chunk
+CHUNK_OVERLAP: 1         # nb de segments partagés entre deux chunks consécutifs
+EMBED_MODEL: "intfloat/multilingual-e5-large-instruct"

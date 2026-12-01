@@ -1,7 +1,7 @@
 SAMPLE_RATE: 16000
-SEGMENT_SECONDS: 350
+SEGMENT_SECONDS: 10
 streams:
   - slug: Radio-Pakistan-Lahore
     channel: Radio Pakistan Lahore News and Current Affair
     language: ur
-    url: https://whmsonic.radio.gov.pk:7004/stream?type=http&nocache=12
+    url: https://whmsonic.radio.gov.pk:7004/stream?type=http&nocache=12segments

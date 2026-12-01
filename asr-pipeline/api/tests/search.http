@@ -1,0 +1,1 @@
+GET http://localhost:8000/search?q=ecology&limit=20 HTTP/1.1

@@ -1,6 +1,5 @@
 # Épingle le digest comme pour l'image Python
-FROM postgres:17-bookworm@sha256:34d1113892d0a0ad0a2f646972c3b7961062cbb8e01967735310379db9c39d72
-
+FROM pgvector/pgvector:pg17-bookworm@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
 # Scripts exécutés une seule fois, à la première initialisation du volume
 COPY initdb/ /docker-entrypoint-initdb.d/
 
