@@ -1,8 +1,8 @@
 from datetime import datetime
 from fastapi import APIRouter, Depends, Query
-from app.db import get_conn
-from app.schemas import SearchResponse
-from app.services import search as svc
+from db import get_conn
+from schemas import SearchResponse
+from services import search as svc
 
 router = APIRouter()
 
@@ -14,5 +14,4 @@ def search(q: str = Query(min_length=1, max_length=200),
            limit: int = Query(20, ge=1, le=100),
            offset: int = Query(0, ge=0),
            conn=Depends(get_conn)):
-       print(q)
        return svc.search_segments(conn, q, source, date_from, date_to, limit, offset)

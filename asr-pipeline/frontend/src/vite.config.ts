@@ -13,6 +13,7 @@ export default defineConfig({
       "/sources": API,
       "/audio": API,
       "/recordings": API,
+      "/v1/rag": API,
     },
   },
 });

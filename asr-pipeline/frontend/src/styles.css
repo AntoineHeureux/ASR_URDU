@@ -88,7 +88,8 @@ select {
   margin-top: 2rem;
 }
 
-.searchbar input {
+.searchbar input,
+.searchbar textarea {
   flex: 1;
   min-width: 0;
   padding: 0.5rem 1rem;
@@ -379,4 +380,116 @@ mark {
   .spin {
     animation: none;
   }
+}
+
+.searchbar textarea {
+  font-family: inherit;
+  resize: vertical;
+}
+
+/* ---- Tabs ---- */
+
+.tabs {
+  display: flex;
+  gap: 1.75rem;
+  margin-top: 2rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.tabs button {
+  margin-bottom: -2px;
+  padding: 0.6rem 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 650;
+  color: var(--slate);
+  background: none;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  cursor: pointer;
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--lapis);
+}
+
+/* ---- Ask: the answer, then the passages it rests on ---- */
+
+.answer {
+  max-width: 46rem;
+  margin-top: 2rem;
+  padding-inline-start: 1.25rem;
+  border-inline-start: 4px solid var(--lapis);
+}
+
+.answer-text {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+.answer-model {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--slate);
+}
+
+/* Same yellow as a highlighted match: "this is what backs the answer" */
+.cite {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.4em;
+  margin-inline: 0.1em;
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--ink);
+  background: var(--marker);
+  border: 0;
+  border-radius: 3px;
+  vertical-align: 0.15em;
+}
+
+button.cite {
+  cursor: pointer;
+}
+
+button.cite:hover {
+  filter: brightness(0.92);
+}
+
+.sources-h {
+  margin: 2.5rem 0 0;
+  padding-bottom: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 650;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hit.focus {
+  margin-inline: -0.75rem;
+  padding-inline: 0.75rem;
+  background: rgba(244, 196, 48, 0.2);
+}
+
+.more {
+  margin-top: 1.5rem;
+  color: var(--slate);
+}
+
+.more summary {
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.searchbar button:disabled {
+  background: var(--slate);
+  cursor: default;
 }

@@ -1,16 +1,15 @@
 # routers/audio.py
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
-from app.db import get_conn
-from app.services.clips import resolve_source
-from pathlib import Path
+from db import get_conn
+from services.clips import resolve_source
 
 router = APIRouter()
 
-@router.get("/audio/{recording_id}")
-def audio(recording_id: int, conn=Depends(get_conn)):
-    req = "SELECT name FROM episodes e JOIN segments s ON e.id = s.id WHERE s.id = %s"
-    row = conn.execute(req, (recording_id,)).fetchone()
+@router.get("/audio/{episode_id}")
+def audio(episode_id: int, conn=Depends(get_conn)):
+    req = "SELECT name FROM episodes WHERE id = %s"
+    row = conn.execute(req, (episode_id,)).fetchone()
     if not row:
         raise HTTPException(404, "Recording not found")
     

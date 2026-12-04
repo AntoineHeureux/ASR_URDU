@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
-import { listSources, searchSegments } from "./api";
-import type { SearchResponse, SearchState } from "./types";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { askRag, listSources, searchSegments } from "./api";
+import type { RagAnswerResponse, SearchResponse, SearchState, Tab } from "./types";
 
 // ---- Search state lives in the URL, so every search is a shareable link ----
 
@@ -85,4 +85,58 @@ export function useSources(): string[] {
     return () => ctrl.abort();
   }, []);
   return sources;
+}
+
+// ---- Tabs: the active tab lives in the URL hash ("#ask"), the search query stays in ?q= ----
+
+const readTab = (): Tab => (location.hash === "#ask" ? "ask" : "search");
+
+export function useTab() {
+  const [tab, setTab] = useState<Tab>(readTab);
+
+  useEffect(() => {
+    const sync = () => setTab(readTab());
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
+    };
+  }, []);
+
+  const update = useCallback((next: Tab) => {
+    history.pushState(null, "", location.pathname + location.search + (next === "ask" ? "#ask" : ""));
+    setTab(next);
+  }, []);
+
+  return [tab, update] as const;
+}
+
+// ---- RAG answer ----
+
+export type AnswerState =
+  | { status: "idle" }
+  | { status: "loading"; question: string }
+  | { status: "error"; question: string; message: string }
+  | { status: "done"; question: string; data: RagAnswerResponse };
+
+export function useRagAnswer() {
+  const [state, setState] = useState<AnswerState>({ status: "idle" });
+  const ctrl = useRef<AbortController | null>(null);
+
+  const ask = useCallback((question: string) => {
+    ctrl.current?.abort(); // a new question replaces the one still running
+    const c = new AbortController();
+    ctrl.current = c;
+    setState({ status: "loading", question });
+    askRag(question, c.signal)
+      .then((data) => setState({ status: "done", question, data }))
+      .catch((e: Error) => {
+        if (e.name !== "AbortError") setState({ status: "error", question, message: e.message });
+      });
+  }, []);
+
+  useEffect(() => () => ctrl.current?.abort(), []);
+
+  return [state, ask] as const;
 }

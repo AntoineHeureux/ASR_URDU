@@ -37,7 +37,9 @@ services:
 
   embed:
     image: ghcr.io/huggingface/text-embeddings-inference:cpu-ipex-latest
-    command: --model-id intfloat/multilingual-e5-large-instruct
+    command:
+      --model-id intfloat/multilingual-e5-large-instruct
+      --max-batch-tokens 2048
     ports:
       - "127.0.0.1:8080:80"
     networks:
@@ -57,6 +59,22 @@ services:
     restart: "unless-stopped"
     environment:
       - TZ=Asia/Karachi
+
+  api:
+    build: ./api
+    image: api:test
+    networks:
+      - asr-network
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://ADMIN:ADMIN@db:5432/db
+      - TEI_URL=http://embed:80
+    env_file:
+      - ./api/app/.env
+    volumes:
+      - ./data/audio/wav:/app/data/audio/wav:z
+    restart: "unless-stopped"
 
 volumes:
   db-data:

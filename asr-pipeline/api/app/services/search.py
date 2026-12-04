@@ -6,7 +6,8 @@ def _escape_like(s: str) -> str:
 SQL = """
 SELECT s.id, s.episode_id, s.idx, s.start_s, s.end_s, s.text, similarity(s.text, %(q)s) as score, e.aired_at, e.channel as source
 FROM segments s
-JOIN episodes e ON s.id = e.id
+JOIN episodes e ON s.episode_id = e.id
+WHERE e.aired_at between %(date_from)s and %(date_to)s
 ORDER BY similarity(s.text, %(q)s) DESC
 LIMIT %(limit)s OFFSET %(offset)s
 """

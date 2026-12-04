@@ -1,4 +1,4 @@
-import type { SearchResponse, SearchState } from "./types";
+import type { RagAnswerResponse, SearchResponse, SearchState } from "./types";
 
 export const PAGE_SIZE = 20;
 
@@ -40,4 +40,43 @@ export function searchSegments(s: SearchState, signal: AbortSignal) {
 export async function listSources(signal: AbortSignal): Promise<string[]> {
   const data = await getJson<Array<string | { name: string }>>("/sources", signal);
   return data.map((s) => (typeof s === "string" ? s : s.name));
+}
+
+const RAG_LIMIT = 6; // passages retrieved per question (the API accepts 1-12)
+
+async function postJson<T>(url: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw e;
+    throw new ApiError(0, "Cannot reach the API. Check that it is running on port 8000.");
+  }
+  if (!res.ok) {
+    // FastAPI explains its errors in { detail: "..." }
+    let detail = "";
+    try {
+      const data = await res.json();
+      if (typeof data?.detail === "string") detail = data.detail;
+    } catch {
+      /* no JSON body */
+    }
+    const what =
+      res.status === 503
+        ? "The embedding service is unreachable."
+        : res.status === 502
+          ? "The language model request failed."
+          : `The API returned an error (HTTP ${res.status}).`;
+    throw new ApiError(res.status, detail ? `${what} ${detail}` : what);
+  }
+  return res.json() as Promise<T>;
+}
+
+export function askRag(question: string, signal: AbortSignal) {
+  return postJson<RagAnswerResponse>("/v1/rag/answer", { question, limit: RAG_LIMIT }, signal);
 }

@@ -1,19 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PAGE_SIZE } from "./api";
 import { Filters } from "./components/Filters";
 import { Pagination } from "./components/Pagination";
+import { RagPage } from "./components/RagPage";
 import { ResultItem } from "./components/ResultItem";
 import { SearchBar } from "./components/SearchBar";
-import { useSearchResults, useSearchState, useSources } from "./hooks";
+import { Tabs } from "./components/Tabs";
+import { useSearchResults, useSearchState, useSources, useTab } from "./hooks";
 import type { ClockZone, SearchState } from "./types";
 
 export default function App() {
+  const [tab, setTab] = useTab();
   const [state, setState] = useSearchState();
   const sources = useSources();
   const [retry, setRetry] = useState(0);
   const results = useSearchResults(state, retry);
   const [zone, setZone] = useState<ClockZone>("pkt");
   const [activeId, setActiveId] = useState<number | null>(null);
+
+  // Both tabs stay mounted (so an answer survives a trip to the other tab);
+  // leaving a tab stops whatever is playing.
+  useEffect(() => {
+    document.querySelectorAll("audio").forEach((a) => a.pause());
+  }, [tab]);
 
   // Any change to the query or filters goes back to the first page
   const patch = (p: Partial<SearchState>) => setState({ ...state, page: 0, ...p });
@@ -96,18 +105,27 @@ export default function App() {
         <p className="tagline">Find the moment a word was said on Urdu radio, then hear it.</p>
       </header>
 
-      <SearchBar value={state.q} onSearch={(q) => patch({ q })} />
-      <Filters
-        source={state.source}
-        from={state.from}
-        to={state.to}
-        sources={sources}
-        zone={zone}
-        onChange={patch}
-        onZone={setZone}
-      />
+      <Tabs tab={tab} onTab={setTab} />
 
-      <main>{renderResults()}</main>
+      <main>
+        <section id="panel-search" role="tabpanel" aria-labelledby="tab-search" hidden={tab !== "search"}>
+          <SearchBar value={state.q} onSearch={(q) => patch({ q })} />
+          <Filters
+            source={state.source}
+            from={state.from}
+            to={state.to}
+            sources={sources}
+            zone={zone}
+            onChange={patch}
+            onZone={setZone}
+          />
+          {renderResults()}
+        </section>
+
+        <section id="panel-ask" role="tabpanel" aria-labelledby="tab-ask" hidden={tab !== "ask"}>
+          <RagPage />
+        </section>
+      </main>
     </div>
   );
 }

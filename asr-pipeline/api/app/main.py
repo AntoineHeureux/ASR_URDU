@@ -1,22 +1,25 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app import db
-from app.config import settings
-from app.routers import search, audio
+import db
+from config import settings
+from routers import search, audio, rag
+from services import embed
 
-@asynccontextmanager
+asynccontextmanager
 async def lifespan(app: FastAPI):
     db.pool.open()
     yield
+    await embed.close_client()           # + fermeture du client httpx
     db.pool.close()
 
 app = FastAPI(title="ASR Search API", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
-                   allow_methods=["GET"], allow_headers=["*"])
-# app.include_router(sources.router)
+                   allow_methods=["GET", "POST"], allow_headers=["*"])   # + POST
+
 app.include_router(search.router)
 app.include_router(audio.router)
+app.include_router(rag.router)
 
 @app.get("/health")
 def health():

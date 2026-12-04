@@ -25,3 +25,21 @@ export interface SearchState {
 }
 
 export type ClockZone = "pkt" | "local";
+
+export type Tab = "search" | "ask";
+
+export interface RagSource {
+  ref: number; // the [n] used in the answer text
+  episode_id: number;
+  start_s: number;
+  end_s: number;
+  text: string;
+  score: number | null;
+  cited: boolean;
+}
+
+export interface RagAnswerResponse {
+  answer: string;
+  sources: RagSource[];
+  model: string | null;
+}
