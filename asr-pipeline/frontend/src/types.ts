@@ -26,7 +26,7 @@ export interface SearchState {
 
 export type ClockZone = "pkt" | "local";
 
-export type Tab = "search" | "ask";
+export type Tab = "search" | "ask" | "stack";
 
 export interface RagSource {
   ref: number; // the [n] used in the answer text

@@ -5,7 +5,8 @@ import { Pagination } from "./components/Pagination";
 import { RagPage } from "./components/RagPage";
 import { ResultItem } from "./components/ResultItem";
 import { SearchBar } from "./components/SearchBar";
-import { Tabs } from "./components/Tabs";
+import { Sidebar } from "./components/Sidebar";
+import { StackPage } from "./components/StackPage";
 import { useSearchResults, useSearchState, useSources, useTab } from "./hooks";
 import type { ClockZone, SearchState } from "./types";
 
@@ -34,12 +35,12 @@ export default function App() {
   const renderResults = () => {
     switch (results.status) {
       case "idle":
-        return <p className="note">Type an Urdu word or phrase to see where it was said, then play the moment.</p>;
+        return <p className="note">Tapez un mot ou une phrase en ourdou pour voir où il a été dit, puis écoutez le moment.</p>;
 
       case "loading":
         return (
           <p className="note" role="status">
-            Searching…
+            Recherche en cours…
           </p>
         );
 
@@ -48,7 +49,7 @@ export default function App() {
           <div className="note error" role="alert">
             <p>{results.message}</p>
             <button type="button" onClick={() => setRetry((n) => n + 1)}>
-              Try again
+              Réessayer
             </button>
           </div>
         );
@@ -58,14 +59,14 @@ export default function App() {
         if (items.length === 0) {
           return state.page > 0 ? (
             <div className="note">
-              <p>No more results.</p>
+              <p>Plus de résultats.</p>
               <button type="button" onClick={() => goToPage(0)}>
-                Back to the first page
+                Retour à la première page
               </button>
             </div>
           ) : (
             <p className="note">
-              No segment matches “{state.q}”. Try a single word, or widen the dates.
+              Aucun segment ne correspond à « {state.q} ». Essayez un seul mot, ou élargissez les dates.
             </p>
           );
         }
@@ -95,37 +96,43 @@ export default function App() {
 
   return (
     <div className="shell">
-      <header className="masthead">
-        <h1 className="wordmark">
-          Sada
-          <span className="wordmark-ur" lang="ur" dir="rtl">
-            صدا
-          </span>
-        </h1>
-        <p className="tagline">Find the moment a word was said on Urdu radio, then hear it.</p>
-      </header>
+      <Sidebar tab={tab} onTab={setTab} />
 
-      <Tabs tab={tab} onTab={setTab} />
+      <div className="content">
+        <header className="masthead">
+          <h1 className="wordmark">
+            Sada
+            <span className="wordmark-ur" lang="ur" dir="rtl">
+              صدا
+            </span>
+          </h1>
+          <p className="tagline">Enregistrement et transcription en direct de radios ourdoues, archive consultable et recherche assistée par LLM.</p>
+        </header>
 
-      <main>
-        <section id="panel-search" role="tabpanel" aria-labelledby="tab-search" hidden={tab !== "search"}>
-          <SearchBar value={state.q} onSearch={(q) => patch({ q })} />
-          <Filters
-            source={state.source}
-            from={state.from}
-            to={state.to}
-            sources={sources}
-            zone={zone}
-            onChange={patch}
-            onZone={setZone}
-          />
-          {renderResults()}
-        </section>
+        <main>
+          <section id="panel-search" role="tabpanel" aria-labelledby="tab-search" hidden={tab !== "search"}>
+            <SearchBar value={state.q} onSearch={(q) => patch({ q })} />
+            <Filters
+              source={state.source}
+              from={state.from}
+              to={state.to}
+              sources={sources}
+              zone={zone}
+              onChange={patch}
+              onZone={setZone}
+            />
+            {renderResults()}
+          </section>
 
-        <section id="panel-ask" role="tabpanel" aria-labelledby="tab-ask" hidden={tab !== "ask"}>
-          <RagPage />
-        </section>
-      </main>
+          <section id="panel-ask" role="tabpanel" aria-labelledby="tab-ask" hidden={tab !== "ask"}>
+            <RagPage />
+          </section>
+
+          <section id="panel-stack" role="tabpanel" aria-labelledby="tab-stack" hidden={tab !== "stack"}>
+            <StackPage />
+          </section>
+        </main>
+      </div>
     </div>
   );
 }

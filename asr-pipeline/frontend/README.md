@@ -1,13 +1,15 @@
 # Sada web
 
-Search interface for Urdu radio transcripts: find a word, hear the moment it was said.
+Interface de recherche pour les transcriptions de radio ourdoue : trouvez un mot, écoutez le moment où il a été dit.
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173, API expected on http://localhost:8000
-npm run build      # type-check + production build in dist/
+npm installSadaصدا
+
+Enregistrement et transcription en direct de 
+npm run dev        # http://localhost:5173, API attendue sur http://localhost:8000
+npm run build      # vérification de types + build de production dans dist/
 ```
 
-Search state (query, source, dates, page) lives in the URL, so any search can be shared as a link.
+L'état de recherche (requête, source, dates, page) vit dans l'URL, donc toute recherche peut être partagée comme un lien.
 
-Two tabs: **Find a word** (full-text search, every hit playable) and **Ask a question** (RAG: the language model answers from the matching passages, with numbered sources you can play). The RAG tab needs the API's `/v1/rag/answer` route, an embedding service and an `LLM_API_KEY` in the API's `.env`.
+Deux onglets : **Trouver un mot** (recherche plein texte, chaque résultat jouable) et **Poser une question** (RAG : le modèle de langage répond à partir des passages correspondants, avec des sources numérotées que vous pouvez écouter). L'onglet RAG nécessite la route `/v1/rag/answer` de l'API, un service d'embedding et une `LLM_API_KEY` dans le `.env` de l'API.

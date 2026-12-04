@@ -48,6 +48,72 @@ select {
 }
 
 .shell {
+  display: flex;
+  min-height: 100vh;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---- Sidebar ---- */
+
+.sidebar {
+  width: 16rem;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 2px solid var(--ink);
+  padding: 2rem 1rem;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  overflow-y: auto;
+}
+
+.sidebar-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sidebar-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--slate);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.sidebar-menu button:hover {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.sidebar-menu button.active {
+  color: var(--ink);
+  background: var(--paper);
+  font-weight: 650;
+}
+
+.sidebar-menu button:focus-visible {
+  outline: 3px solid var(--lapis);
+  outline-offset: 2px;
+}
+
+/* ---- Content ---- */
+
+.content {
+  flex: 1;
+  min-width: 0;
   max-width: 56rem;
   margin: 0 auto;
   padding: 2.5rem 1.25rem 5rem;
@@ -358,6 +424,30 @@ mark {
 /* ---- Small screens ---- */
 
 @media (max-width: 40rem) {
+  .shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 2px solid var(--ink);
+    padding: 1rem;
+  }
+
+  .sidebar-menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .sidebar-menu button {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
   .hit {
     grid-template-columns: 1fr;
     gap: 0.75rem;
@@ -394,6 +484,7 @@ mark {
   gap: 1.75rem;
   margin-top: 2rem;
   border-bottom: 2px solid var(--ink);
+  justify-content: flex-end;
 }
 
 .tabs button {
@@ -492,4 +583,157 @@ button.cite:hover {
 .searchbar button:disabled {
   background: var(--slate);
   cursor: default;
+}
+
+/* ---- Stack Page ---- */
+
+.stack-page {
+  max-width: 56rem;
+}
+
+.stack-page h1 {
+  margin: 0 0 2rem;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.stack-section {
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.stack-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.stack-section h2 {
+  margin: 0 0 1rem;
+  font-size: 1.4rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.stack-section p {
+  margin: 0 0 1rem;
+  color: var(--slate);
+  line-height: 1.7;
+}
+
+.stack-section ul {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.stack-section li {
+  margin: 0.5rem 0;
+  color: var(--slate);
+  line-height: 1.7;
+}
+
+.stack-section strong {
+  color: var(--ink);
+}
+
+.stack-section code {
+  font-family: "Bricolage Grotesque Variable", monospace;
+  font-size: 0.9em;
+  background: var(--paper);
+  padding: 0.1em 0.4em;
+  border-radius: 3px;
+}
+
+.stack-section pre {
+  background: #16202c;
+  color: #eef1f0;
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  margin: 1rem 0;
+}
+
+.stack-section pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.stack-diagram {
+  margin: 1rem 0;
+}
+
+.stack-list {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+
+.stack-list li {
+  margin: 0.4rem 0;
+}
+
+.stack-list ul {
+  list-style: circle;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.stack-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.stack-table th,
+.stack-table td {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  text-align: left;
+}
+
+.stack-table th {
+  background: var(--paper);
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.stack-table td {
+  color: var(--slate);
+}
+
+.stack-table tr:nth-child(even) td {
+  background: var(--surface);
+}
+
+.stack-table code {
+  background: var(--paper);
+}
+
+/* Responsive adjustments for stack page */
+@media (max-width: 40rem) {
+  .stack-page h1 {
+    font-size: 1.5rem;
+  }
+
+  .stack-section h2 {
+    font-size: 1.2rem;
+  }
+
+  .stack-section pre {
+    font-size: 0.65rem;
+  }
+
+  .stack-table {
+    font-size: 0.8rem;
+  }
+
+  .stack-table th,
+  .stack-table td {
+    padding: 0.5rem;
+  }
 }

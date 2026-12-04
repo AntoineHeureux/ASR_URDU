@@ -21,7 +21,7 @@ export function SearchBar({ value, onSearch }: Props) {
   return (
     <form className="searchbar" role="search" onSubmit={submit}>
       <label htmlFor="q" className="sr-only">
-        Search the transcripts
+        Rechercher dans les transcriptions
       </label>
       <input
         id="q"
@@ -29,12 +29,12 @@ export function SearchBar({ value, onSearch }: Props) {
         dir="auto"
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
-        placeholder="Type an Urdu word or phrase"
+        placeholder="Tapez un mot ou une phrase en ourdou"
         autoComplete="off"
         spellCheck={false}
         autoFocus
       />
-      <button type="submit">Search</button>
+      <button type="submit">Rechercher</button>
     </form>
   );
 }

@@ -28,7 +28,7 @@ export function ResultItem({ hit, query, zone, active, onActivate }: Props) {
       <div className="hit-meta">
         <p className="hit-source">{hit.source ?? `Recording ${hit.episode_id}`}</p>
         {hit.aired_at && <time dateTime={hit.aired_at}>{formatAired(hit.aired_at, zone)}</time>}
-        <p>{fmt(hit.start_s)} into the recording</p>
+        <p>{fmt(hit.start_s)} dans l'enregistrement</p>
       </div>
 
       <div className="hit-body">

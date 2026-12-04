@@ -9,7 +9,7 @@ export function fmt(seconds: number): string {
 export function formatAired(iso: string, zone: ClockZone): string {
   const opts: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
   if (zone === "pkt") opts.timeZone = "Asia/Karachi";
-  return new Intl.DateTimeFormat("en-GB", opts).format(new Date(iso));
+  return new Intl.DateTimeFormat("fr-FR", opts).format(new Date(iso));
 }
 
 export function escapeRegExp(s: string): string {

@@ -7,8 +7,8 @@ interface Props {
 }
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "search", label: "Find a word" },
-  { id: "ask", label: "Ask a question" },
+  { id: "search", label: "Trouver un mot" },
+  { id: "ask", label: "Poser une question" },
 ];
 
 export function Tabs({ tab, onTab }: Props) {
@@ -21,7 +21,7 @@ export function Tabs({ tab, onTab }: Props) {
   };
 
   return (
-    <div className="tabs" role="tablist" aria-label="Search mode">
+    <div className="tabs" role="tablist" aria-label="Mode de recherche">
       {TABS.map(({ id, label }) => (
         <button
           key={id}

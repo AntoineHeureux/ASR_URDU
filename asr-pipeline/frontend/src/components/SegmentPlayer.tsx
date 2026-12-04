@@ -125,7 +125,7 @@ export function SegmentPlayer({ recordingId, start, end, active, onActivate }: P
         type="button"
         className="play"
         onClick={toggle}
-        aria-label={status === "playing" ? "Pause segment" : "Play segment"}
+        aria-label={status === "playing" ? "Mettre en pause le segment" : "Lire le segment"}
       >
         <Icon status={status} />
       </button>
@@ -135,7 +135,7 @@ export function SegmentPlayer({ recordingId, start, end, active, onActivate }: P
           className="strip"
           role="slider"
           tabIndex={0}
-          aria-label="Position in the recording"
+          aria-label="Position dans l'enregistrement"
           aria-valuemin={0}
           aria-valuemax={Math.round(span)}
           aria-valuenow={Math.round(time)}
@@ -148,9 +148,9 @@ export function SegmentPlayer({ recordingId, start, end, active, onActivate }: P
         </div>
         <div className="times">
           <span>
-            Match {fmt(start)}–{fmt(end)}
+            Correspondance {fmt(start)}–{fmt(end)}
           </span>
-          <span>{status === "error" ? "Audio unavailable" : fmt(time)}</span>
+          <span>{status === "error" ? "Audio indisponible" : fmt(time)}</span>
         </div>
       </div>
     </div>
