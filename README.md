@@ -1,7 +1,6 @@
 # Sada : transcription et recherche dans les médias en ourdou
 
-Pipeline qui enregistre des flux radio/TV en ourdou, les transcrit avec un modèle ASR
-et permet de les interroger par mot-clé ou par question (RAG).
+Pipeline qui enregistre des flux radio/TV en ourdou, les transcrit avec un modèle ASR et permet de les interroger par mot-clé ou par question (RAG).
 
 ## Fonctionnement
 
@@ -37,12 +36,12 @@ Disponible sur Hugging Face : [antoineheureux/Urdu_ASR](https://huggingface.co/a
 
 ### Évaluation sur un benchmark radio (136 extraits)
 
-| Modèle | WER |
-|---|---|
-| Indic-Transcribe-core | 16,1 % |
-| **Ce modèle (ESPnet)** | **25,3 %** |
-| whisper-large-v3 | 27,7 % |
-| whisper-small | 73,9 % |
+| Modèle | WER | Parameters (M) |
+|---|---:|---:|
+| Indic-Transcribe-core | 16,1 % | 1 200 |
+| **Ce modèle (ESPnet)** | **25,3 %** | 46 |
+| whisper-large-v3 | 27,7 % | 1 550 |
+| openai_whisper-tiny-finetuned | 41,3 % | 39 |
 
 ## Installation
 

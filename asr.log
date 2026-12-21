@@ -1,2 +1,0 @@
-2026-09-03T12:21:14 (asr.sh:289:main) /workspace/espnet/egs2/urdu_dataset/asr1/asr.sh 
-/workspace/espnet/egs2/urdu_dataset/asr1/asr.sh: line 291: scripts/utils/print_args.sh: No such file or directory
