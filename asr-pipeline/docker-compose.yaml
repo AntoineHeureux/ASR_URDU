@@ -58,7 +58,7 @@ services:
     networks:
       - asr-network
     volumes:
-      - /home/antoinelheureux/Documents/ASR_URDU/asr-pipeline/data/audio:/app/data/audio:z
+      - ./data/audio:/app/data/audio:z
     cpus: 1
     restart: "unless-stopped"
     environment:
