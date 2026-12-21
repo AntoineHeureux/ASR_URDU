@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).parent))   # import des scripts voisins
 import export
 import segment
 import transcribe
+import download_model
 
 
 stop = False
@@ -186,6 +187,9 @@ def main():
     dsn = args.dsn or os.environ.get("DATABASE_URL")
     if not dsn:
         sys.exit("DSN manquant : --dsn ou variable DATABASE_URL")
+
+    if not download_model.ensure_model():
+        sys.exit("[worker] modèle indisponible dans /app/model, arrêt.")
 
     d = args.data
     dirs = {"wav": d / "wav", "seg": d / "segments", "tr": d / "transcripts",

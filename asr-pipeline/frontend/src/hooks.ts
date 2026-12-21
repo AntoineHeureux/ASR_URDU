@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { askRag, listSources, searchSegments } from "./api";
-import type { RagAnswerResponse, SearchResponse, SearchState, Tab } from "./types";
+import { askRag, getRecorderStatus, listSources, searchSegments } from "./api";
+import type { RagAnswerResponse, RecorderStatus, SearchResponse, SearchState, Tab } from "./types";
 
 // ---- Search state lives in the URL, so every search is a shareable link ----
 
@@ -55,11 +55,8 @@ export function useSearchResults(s: SearchState, retryKey: number): ResultsState
   const [state, setState] = useState<ResultsState>({ status: "idle" });
   const { q, source, from, to, page } = s;
 
+  // Une requête vide est permise : l'API liste alors tout l'archive.
   useEffect(() => {
-    if (!q.trim()) {
-      setState({ status: "idle" });
-      return;
-    }
     const ctrl = new AbortController();
     setState({ status: "loading" });
     searchSegments({ q: q.trim(), source, from, to, page }, ctrl.signal)
@@ -87,9 +84,47 @@ export function useSources(): string[] {
   return sources;
 }
 
+// ---- Recorder status (polling) ----
+
+export function useRecorderStatus(): RecorderStatus | null {
+  const [status, setStatus] = useState<RecorderStatus | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const ctrl = new AbortController();
+
+    const fetchStatus = async () => {
+      try {
+        const data = await getRecorderStatus(ctrl.signal);
+        if (!cancelled) setStatus(data);
+      } catch (e) {
+        if ((e as Error).name !== "AbortError" && !cancelled) {
+          console.warn("Failed to fetch recorder status:", e);
+        }
+      }
+    };
+
+    fetchStatus();
+    const interval = setInterval(fetchStatus, 10000); // poll every 10 seconds
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      ctrl.abort();
+    };
+  }, []);
+
+  return status;
+}
+
 // ---- Tabs: the active tab lives in the URL hash ("#ask"), the search query stays in ?q= ----
 
-const readTab = (): Tab => (location.hash === "#ask" ? "ask" : "search");
+const readTab = (): Tab => {
+  if (location.hash === "#ask") return "ask";
+  if (location.hash === "#source") return "source";
+  if (location.hash === "#stack") return "stack";
+  return "search";
+};
 
 export function useTab() {
   const [tab, setTab] = useState<Tab>(readTab);
@@ -105,7 +140,8 @@ export function useTab() {
   }, []);
 
   const update = useCallback((next: Tab) => {
-    history.pushState(null, "", location.pathname + location.search + (next === "ask" ? "#ask" : ""));
+    const hash = next === "search" ? "" : `#${next}`;
+    history.pushState(null, "", location.pathname + location.search + hash);
     setTab(next);
   }, []);
 

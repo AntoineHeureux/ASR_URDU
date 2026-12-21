@@ -7,7 +7,7 @@ from starlette.concurrency import run_in_threadpool
 from db import pool
 from services.embed import embed_query
 
-CANDIDATES = int(os.getenv("RAG_CANDIDATES", "20"))
+CANDIDATES = int(os.getenv("RAG_CANDIDATES", "50"))
 RRF_K = int(os.getenv("RAG_RRF_K", "60"))
 MIN_SIM = float(os.getenv("RAG_MIN_SIM", "0.0"))
 HNSW_EF_SEARCH = int(os.getenv("RAG_HNSW_EF_SEARCH", "100"))

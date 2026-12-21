@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import db
 from config import settings
-from routers import search, audio, rag
+from routers import search, audio, rag, sources, source_management, recorder
 from services import embed
 
 asynccontextmanager
@@ -20,6 +20,9 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
 app.include_router(search.router)
 app.include_router(audio.router)
 app.include_router(rag.router)
+app.include_router(sources.router)
+app.include_router(source_management.router)
+app.include_router(recorder.router)
 
 @app.get("/health")
 def health():

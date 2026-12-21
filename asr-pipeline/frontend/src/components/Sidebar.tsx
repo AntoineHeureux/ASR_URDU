@@ -6,8 +6,9 @@ interface Props {
 }
 
 const MENU_ITEMS: { id: Tab; label: string }[] = [
-  { id: "search", label: "Trouver un mot" },
-  { id: "ask", label: "Poser une question" },
+  { id: "search", label: "Keyword search" },
+  { id: "ask", label: "RAG search" },
+  { id: "source", label: "Sources" },
   { id: "stack", label: "Stack technique" },
 ];
 

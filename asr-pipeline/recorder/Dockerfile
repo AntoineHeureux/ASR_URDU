@@ -18,10 +18,10 @@ RUN mkdir -p /app/data/audio/wav /app/config \
     && chown -R recorder:recorder /app/data
 
 COPY --chown=recorder:recorder src/recorder.py ./recorder.py
-COPY --chown=recorder:recorder config/streams.yaml ./config/streams.yaml
+COPY --chown=recorder:recorder src/export.py ./export.py
 
 USER recorder
 VOLUME /app/data
 
 ENTRYPOINT ["python", "recorder.py"]
-CMD ["--config", "/app/config/streams.yaml", "--outdir", "/app/data/audio/wav"]
+CMD ["--outdir", "/app/data/audio/wav"]

@@ -7,7 +7,7 @@ from services import search as svc
 router = APIRouter()
 
 @router.get("/search", response_model=SearchResponse)
-def search(q: str = Query(min_length=1, max_length=200),
+def search(q: str = Query(default="", max_length=200),
            source: str | None = None,
            date_from: datetime | None = None,
            date_to: datetime | None = None,

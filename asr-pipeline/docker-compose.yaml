@@ -4,6 +4,7 @@ services:
     image: db:test
     volumes:
       - db-data:/var/lib/postgresql/data
+      - ./demo/db/init.sql:/docker-entrypoint-initdb.d/10-demo.sql:ro,z
     networks:
       - asr-network
     ports:
@@ -26,6 +27,7 @@ services:
       - asr-network
     volumes:
       - ./data:/app/data:z
+      - ./worker/model:/app/model:z
     environment:
       - DATABASE_URL=postgresql://ADMIN:ADMIN@db:5432/db
     restart: "unless-stopped"
@@ -53,12 +55,18 @@ services:
   recorder:
     build: ./recorder
     image: recorder:test
+    networks:
+      - asr-network
     volumes:
       - /home/antoinelheureux/Documents/ASR_URDU/asr-pipeline/data/audio:/app/data/audio:z
     cpus: 1
     restart: "unless-stopped"
     environment:
       - TZ=Asia/Karachi
+      - DATABASE_URL=postgresql://ADMIN:ADMIN@db:5432/db
+    depends_on:
+      db:
+        condition: service_healthy
 
   api:
     build: ./api
@@ -75,6 +83,18 @@ services:
     volumes:
       - ./data/audio/wav:/app/data/audio/wav:z
     restart: "unless-stopped"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    networks:
+      - asr-network
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - api
 
 volumes:
   db-data:

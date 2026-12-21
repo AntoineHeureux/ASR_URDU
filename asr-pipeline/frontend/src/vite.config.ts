@@ -14,6 +14,8 @@ export default defineConfig({
       "/audio": API,
       "/recordings": API,
       "/v1/rag": API,
+      "/admin/sources": API,
+      "/admin/recorder": API,
     },
   },
 });

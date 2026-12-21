@@ -26,7 +26,41 @@ export interface SearchState {
 
 export type ClockZone = "pkt" | "local";
 
-export type Tab = "search" | "ask" | "stack";
+export type Tab = "search" | "ask" | "stack" | "source";
+
+export interface Source {
+  id: number;
+  slug: string;
+  name: string;
+  kind: "radio" | "tv";
+  url: string;
+  language: string | null;
+  enabled: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RecorderStatus {
+  total: number;
+  recording: number;
+  paused: number;
+  late: number;
+  unreachable: boolean;
+  sources: Array<{
+    slug: string;
+    name: string;
+    status: "recording" | "paused" | "late" | "unreachable";
+    last_segment_at: string | null;
+  }>;
+}
+
+export interface SourceCreate {
+  slug: string;
+  name: string;
+  kind: "radio" | "tv";
+  url: string;
+  language?: string;
+}
 
 export interface RagSource {
   ref: number; // the [n] used in the answer text

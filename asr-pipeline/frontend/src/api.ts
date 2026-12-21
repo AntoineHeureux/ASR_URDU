@@ -1,4 +1,4 @@
-import type { RagAnswerResponse, SearchResponse, SearchState } from "./types";
+import type { RagAnswerResponse, RecorderStatus, SearchResponse, SearchState, Source, SourceCreate } from "./types";
 
 export const PAGE_SIZE = 20;
 
@@ -79,4 +79,49 @@ async function postJson<T>(url: string, body: unknown, signal?: AbortSignal): Pr
 
 export function askRag(question: string, signal: AbortSignal) {
   return postJson<RagAnswerResponse>("/v1/rag/answer", { question, limit: RAG_LIMIT }, signal);
+}
+
+// ---- Source management ----
+
+export async function listSourcesFull(signal: AbortSignal): Promise<Source[]> {
+  return getJson<Source[]>("/admin/sources", signal);
+}
+
+export async function addSource(body: SourceCreate, signal: AbortSignal): Promise<Source> {
+  return postJson<Source>("/admin/sources", body, signal);
+}
+
+export async function pauseSource(slug: string, signal: AbortSignal): Promise<Source> {
+  return postJson<Source>(`/admin/sources/${slug}/pause`, {}, signal);
+}
+
+export async function resumeSource(slug: string, signal: AbortSignal): Promise<Source> {
+  return postJson<Source>(`/admin/sources/${slug}/resume`, {}, signal);
+}
+
+export async function deleteSource(slug: string, signal: AbortSignal): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`/admin/sources/${slug}`, {
+      method: "DELETE",
+      signal,
+    });
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw e;
+    throw new ApiError(0, "Cannot reach the API. Check that it is running on port 8000.");
+  }
+  if (!res.ok) {
+    let detail = "";
+    try {
+      const data = await res.json();
+      if (typeof data?.detail === "string") detail = data.detail;
+    } catch {
+      /* no JSON body */
+    }
+    throw new ApiError(res.status, detail || `The API returned an error (HTTP ${res.status}).`);
+  }
+}
+
+export async function getRecorderStatus(signal: AbortSignal): Promise<RecorderStatus> {
+  return getJson<RecorderStatus>("/admin/recorder/status", signal);
 }
